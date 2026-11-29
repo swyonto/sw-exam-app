@@ -25,6 +25,13 @@ export function computeAttemptTiming(attempt, category) {
   return { elapsedSeconds, remainingSeconds };
 }
 
+export function isAttemptExpired(attempt, category, graceMs = 0) {
+  const startMs = Date.parse(attempt.startedAt);
+  if (!Number.isFinite(startMs)) return false;
+  const deadlineMs = startMs + category.durationMinutes * 60_000 + graceMs;
+  return Date.now() > deadlineMs;
+}
+
 export function sanitizeAnswers(rawAnswers, allowedIds) {
   const clean = {};
   if (!rawAnswers || typeof rawAnswers !== "object") return clean;

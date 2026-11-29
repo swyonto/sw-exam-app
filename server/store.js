@@ -154,15 +154,27 @@ function buildSystemHealth({ mode, dbPingMs, counts }) {
   };
 }
 
+function buildPgSslConfig(databaseUrl) {
+  if (databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1")) {
+    return false;
+  }
+  const caCert = process.env.DATABASE_CA_CERT;
+  if (caCert) {
+    return { rejectUnauthorized: true, ca: caCert.replace(/\\n/g, "\n") };
+  }
+  // ponytail: Supabase Pooler chains require DATABASE_CA_CERT for strict CA verification; set PG_SSL_REJECT_UNAUTHORIZED=true when CA is in OS trust store.
+  return {
+    rejectUnauthorized: process.env.PG_SSL_REJECT_UNAUTHORIZED === "true",
+  };
+}
+
 /**
  * Supabase PostgreSQL data store.
  */
 async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
   const pool = new pg.Pool({
     connectionString: databaseUrl,
-    ssl: databaseUrl.includes("localhost")
-      ? false
-      : { rejectUnauthorized: false },
+    ssl: buildPgSslConfig(databaseUrl),
   });
 
   const schemaSql = fs.readFileSync(SCHEMA_PATH, "utf8");
@@ -745,6 +757,14 @@ function createMemoryStore({ adminId, adminPassword }) {
       totalQuestions,
       isTrial,
     }) {
+      const existingActive = results.find(
+        (r) => r.userId === userId && r.status === "in_progress"
+      );
+      if (existingActive) {
+        const err = new Error("Active attempt already exists");
+        err.code = "23505";
+        throw err;
+      }
       const row = {
         id: nextResultId++,
         userId,
@@ -862,7 +882,19 @@ function createMemoryStore({ adminId, adminPassword }) {
     ) {
       const user = users.find((u) => u.id === Number(id) && u.role === "student");
       if (!user) return null;
-      if (studentId !== undefined) user.studentId = studentId;
+      if (studentId !== undefined) {
+        const dup = users.find(
+          (u) =>
+            u.id !== user.id &&
+            u.studentId.toLowerCase() === String(studentId).toLowerCase()
+        );
+        if (dup) {
+          const err = new Error("Student ID already exists");
+          err.code = "23505";
+          throw err;
+        }
+        user.studentId = studentId;
+      }
       if (password) user.passwordHash = hashPassword(password);
       if (name !== undefined) user.name = name;
       if (contactNumber !== undefined) user.contactNumber = contactNumber;

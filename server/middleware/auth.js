@@ -3,12 +3,39 @@ import { parseCookies, verifySessionToken } from "../security.js";
 export const COOKIE_NAME = "niit_exam_session";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function securityHeaders(_req, res, next) {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  next();
+const CSP_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+export function createSecurityHeaders(isProd = false) {
+  return function securityHeadersMiddleware(_req, res, next) {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=()"
+    );
+    res.setHeader("Content-Security-Policy", CSP_POLICY);
+    if (isProd) {
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains"
+      );
+    }
+    next();
+  };
 }
+
+export const securityHeaders = createSecurityHeaders(false);
 
 export function setSessionCookie(res, token, isProd) {
   res.cookie(COOKIE_NAME, token, {

@@ -22,14 +22,16 @@ export function createAuthRouter({
   requireAuth,
 }) {
   const router = express.Router();
-  const checkLoginRate = createLoginRateLimiter();
+  const checkAccountRate = createLoginRateLimiter({ maxAttempts: 10 });
+  const checkIpRate = createLoginRateLimiter({ maxAttempts: 120 });
 
   router.post("/login", async (req, res, next) => {
     try {
-      const rate = checkLoginRate(req.ip || "unknown");
-      if (!rate.allowed) {
+      const clientIp = req.ip || "unknown";
+      const ipRate = checkIpRate(clientIp);
+      if (!ipRate.allowed) {
         return res.status(429).json({
-          error: `Too many login attempts. Try again in ${rate.retryAfterSeconds}s.`,
+          error: `Too many login attempts. Try again in ${ipRate.retryAfterSeconds}s.`,
         });
       }
 
@@ -39,6 +41,13 @@ export function createAuthRouter({
         return res
           .status(400)
           .json({ error: "User ID and Password are required." });
+      }
+
+      const accountRate = checkAccountRate(`${clientIp}:${studentId.toLowerCase()}`);
+      if (!accountRate.allowed) {
+        return res.status(429).json({
+          error: `Too many login attempts for this ID. Try again in ${accountRate.retryAfterSeconds}s.`,
+        });
       }
 
       const user = await store.findUserByStudentId(studentId);

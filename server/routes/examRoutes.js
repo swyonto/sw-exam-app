@@ -5,10 +5,14 @@ import {
   computeAttemptTiming,
   formatExamResult,
   formatStudentSession,
+  isAttemptExpired,
   resolveLockedResult,
   sanitizeAnswers,
   sanitizeMarkedIds,
 } from "../utils/examFormatters.js";
+
+const PROGRESS_GRACE_MS = 5_000;
+const SUBMIT_GRACE_MS = 15_000;
 
 export function createExamRouter({ store, requireAuth }) {
   const router = express.Router();
@@ -73,13 +77,20 @@ export function createExamRouter({ store, requireAuth }) {
       } else {
         const pool = await store.getQuestionsByCategory(category.id);
         orderedQuestions = pickRandomQuestions(pool, category.questionCount);
-        attempt = await store.createAttempt({
-          userId: user.id,
-          categoryId: category.id,
-          questionOrder: orderedQuestions.map((q) => q.id),
-          totalQuestions: orderedQuestions.length,
-          isTrial: user.role === "admin",
-        });
+        try {
+          attempt = await store.createAttempt({
+            userId: user.id,
+            categoryId: category.id,
+            questionOrder: orderedQuestions.map((q) => q.id),
+            totalQuestions: orderedQuestions.length,
+            isTrial: user.role === "admin",
+          });
+        } catch (err) {
+          if (err?.code !== "23505") throw err;
+          attempt = await store.getActiveAttemptForUser(user.id);
+          if (!attempt) throw err;
+          orderedQuestions = await store.getQuestionsByIds(attempt.questionOrder);
+        }
       }
 
       const timing = computeAttemptTiming(attempt, category);
@@ -101,6 +112,15 @@ export function createExamRouter({ store, requireAuth }) {
       const attempt = await store.getActiveAttemptForUser(req.user.id);
       if (!attempt) {
         return res.status(404).json({ error: "No active exam attempt found" });
+      }
+
+      const category = await store.getCategoryById(attempt.categoryId);
+      if (
+        req.user.role !== "admin" &&
+        category &&
+        isAttemptExpired(attempt, category, PROGRESS_GRACE_MS)
+      ) {
+        return res.status(409).json({ error: "Exam time has expired." });
       }
 
       const nextAnswers =
@@ -137,12 +157,19 @@ export function createExamRouter({ store, requireAuth }) {
         return res.status(409).json({ error: "No active exam to submit" });
       }
 
+      const category = await store.getCategoryById(attempt.categoryId);
+      const expired =
+        user.role !== "admin" &&
+        category &&
+        isAttemptExpired(attempt, category, SUBMIT_GRACE_MS);
+
+      // After server deadline, ignore late payload modifications and grade saved answers only.
       const finalAnswers = sanitizeAnswers(
-        req.body?.answers ?? attempt.answers,
+        expired ? attempt.answers : (req.body?.answers ?? attempt.answers),
         attempt.questionOrder
       );
 
-      if (Object.keys(finalAnswers).length < attempt.totalQuestions) {
+      if (!expired && Object.keys(finalAnswers).length < attempt.totalQuestions) {
         return res.status(400).json({
           error: `Attempt all ${attempt.totalQuestions} questions before submitting.`,
         });
@@ -167,9 +194,15 @@ export function createExamRouter({ store, requireAuth }) {
         return res.status(409).json({ error: "Attempt already submitted" });
       }
 
-      const category = await store.getCategoryById(submitted.categoryId);
+      const resolvedCategory =
+        category || (await store.getCategoryById(submitted.categoryId));
       return res.json({
-        result: formatExamResult(submitted, user, category, orderedQuestions),
+        result: formatExamResult(
+          submitted,
+          user,
+          resolvedCategory,
+          orderedQuestions
+        ),
       });
     } catch (err) {
       next(err);

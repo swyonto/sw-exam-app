@@ -54,3 +54,6 @@ CREATE TABLE IF NOT EXISTS results (
 
 CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category_id);
 CREATE INDEX IF NOT EXISTS idx_results_user_status ON results(user_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_results_one_active_per_user
+  ON results(user_id)
+  WHERE status = 'in_progress';

@@ -6,7 +6,7 @@ import express from "express";
 import { pathToFileURL } from "node:url";
 import {
   createAuthMiddleware,
-  securityHeaders,
+  createSecurityHeaders,
 } from "./server/middleware/auth.js";
 import { createAdminRouter } from "./server/routes/adminRoutes.js";
 import { createAuthRouter } from "./server/routes/authRoutes.js";
@@ -30,7 +30,7 @@ export function createApp({
 
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "1mb" }));
-  app.use(securityHeaders);
+  app.use(createSecurityHeaders(isProd));
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, store: store.mode });
@@ -68,33 +68,61 @@ export function createApp({
   return app;
 }
 
-async function startServer() {
-  const port = Number(process.env.PORT || 3000);
-  const isProd = process.env.NODE_ENV === "production";
-  const adminId = process.env.ADMIN_ID || "ADMIN";
-  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+const INSECURE_DEFAULTS = new Set([
+  "change-this-to-a-long-random-secret-string",
+  "admin123",
+]);
 
-  let sessionSecret = process.env.SESSION_SECRET;
-  if (!sessionSecret) {
-    if (isProd) {
-      console.warn(
-        "WARNING: SESSION_SECRET is not set in production; sessions will reset on restart."
+/**
+ * Resolve startup secrets and fail closed if production runs with missing/default credentials.
+ */
+export function resolveRuntimeConfig(env = process.env) {
+  const isProd = env.NODE_ENV === "production";
+  const adminId = env.ADMIN_ID || "ADMIN";
+  const rawAdminPass = env.ADMIN_PASSWORD || "";
+  const rawSecret = env.SESSION_SECRET || "";
+
+  if (isProd) {
+    if (!rawSecret || rawSecret.length < 16 || INSECURE_DEFAULTS.has(rawSecret)) {
+      throw new Error(
+        "SESSION_SECRET must be a strong secret (>=16 chars) in production."
       );
     }
-    sessionSecret = crypto.randomBytes(32).toString("hex");
+    if (!rawAdminPass || INSECURE_DEFAULTS.has(rawAdminPass)) {
+      throw new Error(
+        "ADMIN_PASSWORD must be explicitly configured (not default) in production."
+      );
+    }
   }
 
-  const store = await createStore({
-    databaseUrl: process.env.DATABASE_URL || "",
+  return {
+    port: Number(env.PORT || 3000),
+    isProd,
     adminId,
-    adminPassword,
+    adminPassword: rawAdminPass || "admin123",
+    sessionSecret: rawSecret || crypto.randomBytes(32).toString("hex"),
+    databaseUrl: env.DATABASE_URL || "",
+  };
+}
+
+async function startServer() {
+  const cfg = resolveRuntimeConfig(process.env);
+
+  const store = await createStore({
+    databaseUrl: cfg.databaseUrl,
+    adminId: cfg.adminId,
+    adminPassword: cfg.adminPassword,
   });
 
-  const app = createApp({ store, sessionSecret, isProd });
+  const app = createApp({
+    store,
+    sessionSecret: cfg.sessionSecret,
+    isProd: cfg.isProd,
+  });
 
-  app.listen(port, () => {
+  app.listen(cfg.port, () => {
     console.log(
-      `SW Exam server running on http://localhost:${port} (store: ${store.mode})`
+      `SW Exam server running on http://localhost:${cfg.port} (store: ${store.mode})`
     );
   });
 }

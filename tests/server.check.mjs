@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
-import { createApp } from "../app.js";
+import { createApp, resolveRuntimeConfig } from "../app.js";
 import { createStore } from "../server/store.js";
 import { hashPassword, verifyPassword } from "../server/security.js";
+
+// Production config must fail closed on missing or default secrets
+assert.throws(
+  () => resolveRuntimeConfig({ NODE_ENV: "production" }),
+  /SESSION_SECRET/
+);
+assert.throws(
+  () =>
+    resolveRuntimeConfig({
+      NODE_ENV: "production",
+      SESSION_SECRET: "a-strong-random-session-secret-32chars",
+      ADMIN_PASSWORD: "admin123",
+    }),
+  /ADMIN_PASSWORD/
+);
 
 // Password hashing round-trip check
 const pwHash = hashPassword("secret-123");
@@ -38,7 +53,7 @@ async function apiReq(path, { method = "GET", cookie, body } = {}) {
   });
   const setCookie = res.headers.get("set-cookie");
   const json = await res.json().catch(() => ({}));
-  return { status: res.status, json, setCookie };
+  return { status: res.status, json, setCookie, headers: res.headers };
 }
 
 try {
@@ -245,6 +260,67 @@ try {
   assert.equal(healthRes.status, 200);
   assert.equal(healthRes.json.status, "ok");
   assert.ok(healthRes.json.memory.rssMb > 0);
+  assert.ok(
+    healthRes.headers.get("content-security-policy")?.includes("script-src 'self'")
+  );
+
+  // 14. Admin payload validation + duplicate studentId 409 check
+  const invalidCat = await apiReq("/api/admin/categories/graphic", {
+    method: "PATCH",
+    cookie: adminCookie,
+    body: { durationMinutes: 0 },
+  });
+  assert.equal(invalidCat.status, 400);
+
+  const invalidQ = await apiReq("/api/admin/questions", {
+    method: "POST",
+    cookie: adminCookie,
+    body: {
+      categoryId: "nonexistent",
+      questionEn: "Q?",
+      questionHi: "Q?",
+      options: { A: "1", B: "2", C: "3", D: "4" },
+      correctOption: "A",
+    },
+  });
+  assert.equal(invalidQ.status, 400);
+
+  // 15. Server-side exam expiry blocks late /progress and ignores late /submit payload
+  const g01Active = await store.getActiveAttemptForUser(g01.id);
+  g01Active.startedAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const lateProg = await apiReq("/api/exam/progress", {
+    method: "PATCH",
+    cookie: studentCookie,
+    body: { answers: { [reattemptStart.json.questions[0].id]: "A" } },
+  });
+  assert.equal(lateProg.status, 409);
+
+  const lateSubmit = await apiReq("/api/exam/submit", {
+    method: "POST",
+    cookie: studentCookie,
+    body: { answers: { [reattemptStart.json.questions[0].id]: "B" } },
+  });
+  assert.equal(lateSubmit.status, 200);
+  assert.deepEqual(lateSubmit.json.result.answers, {});
+
+  // 16. Lab-safe per-account rate limit blocks one account without blocking others on same IP
+  for (let i = 0; i < 10; i++) {
+    await apiReq("/api/auth/login", {
+      method: "POST",
+      body: { studentId: "NIIT-G02", password: "wrong" },
+    });
+  }
+  const lockedAccount = await apiReq("/api/auth/login", {
+    method: "POST",
+    body: { studentId: "NIIT-G02", password: "wrong" },
+  });
+  assert.equal(lockedAccount.status, 429);
+
+  const otherStudent = await apiReq("/api/auth/login", {
+    method: "POST",
+    body: { studentId: "NIIT-G01", password: "1234" },
+  });
+  assert.equal(otherStudent.status, 200);
 
   console.log("All server, security, grading, and admin lock checks passed.");
 } finally {

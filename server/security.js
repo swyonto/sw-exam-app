@@ -132,17 +132,32 @@ export function stripAnswerKey(question) {
 }
 
 /**
- * Simple sliding-window login rate limiter.
+ * Simple sliding-window login rate limiter with bounded memory pruning.
  * ponytail: Single-process in-memory Map (ceiling: resets on restart / not shared across multiple App Service instances; upgrade to Redis/Postgres counter if scaled horizontally).
  */
 export function createLoginRateLimiter({
   windowMs = 5 * 60 * 1000,
   maxAttempts = 20,
+  maxTrackedKeys = 2000,
 } = {}) {
   const hits = new Map();
 
+  function pruneStale(now) {
+    for (const [k, timestamps] of hits) {
+      const fresh = timestamps.filter((ts) => now - ts < windowMs);
+      if (fresh.length === 0) {
+        hits.delete(k);
+      } else {
+        hits.set(k, fresh);
+      }
+    }
+  }
+
   return function checkRateLimit(key) {
     const now = Date.now();
+    if (hits.size > maxTrackedKeys) {
+      pruneStale(now);
+    }
     const recent = (hits.get(key) || []).filter((ts) => now - ts < windowMs);
     if (recent.length >= maxAttempts) {
       hits.set(key, recent);
