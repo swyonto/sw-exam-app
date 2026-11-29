@@ -142,6 +142,73 @@ export function StudentsTab({
     await onRefresh();
   };
 
+  const renderResult = (s: AdminStudent) => {
+    if (s.result?.status === "submitted") {
+      return (
+        <div className="space-y-0.5">
+          <div className="font-mono font-semibold text-foreground">
+            {s.result.percentage}% · {s.result.gradeLabel}
+          </div>
+          <div className="font-mono text-[11px] text-muted-foreground">
+            {s.result.correctCount}/{s.result.totalQuestions} · Att{" "}
+            {s.result.attemptedCount}
+          </div>
+        </div>
+      );
+    }
+    if (s.result?.status === "in_progress") {
+      return (
+        <span className="font-mono text-amber-400">
+          In Progress ({s.result.attemptedCount}/{s.result.totalQuestions})
+        </span>
+      );
+    }
+    return <span className="text-muted-foreground">Not Attempted</span>;
+  };
+
+  const renderActions = (s: AdminStudent) => (
+    <div className="inline-flex items-center gap-1.5">
+      <Button
+        type="button"
+        size="sm"
+        variant={s.allowReattempt ? "default" : "outline"}
+        title={
+          s.allowReattempt
+            ? "Re-attempt unlocked (click to lock)"
+            : "Allow re-attempt"
+        }
+        onClick={() => handleQuickReattempt(s)}
+        className={cn(
+          "h-8 px-2 text-xs",
+          s.allowReattempt &&
+            "bg-amber-500 text-slate-950 hover:bg-amber-400"
+        )}
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => openEdit(s)}
+        className="h-8 px-2"
+        aria-label={`Edit ${s.name}`}
+      >
+        <Edit2 className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => handleDelete(s)}
+        className="h-8 px-2 text-destructive hover:bg-destructive/15"
+        aria-label={`Delete ${s.name}`}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -205,14 +272,43 @@ export function StudentsTab({
               No students match the current filter.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <>
+              {/* Mobile stacked list (no horizontal scroll) */}
+              <div className="divide-y divide-border/50 md:hidden">
+                {filtered.map((s) => (
+                  <div key={s.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-foreground">
+                          {s.name}
+                        </p>
+                        <p className="font-mono text-xs font-semibold text-blue-400">
+                          {s.studentId}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-xs text-blue-400">
+                        {categoryMap.get(s.categoryId)?.shortName || s.categoryId}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="font-mono text-muted-foreground">
+                        <span>{s.contactNumber || "—"}</span>
+                        <span className="mx-1.5">·</span>
+                        <span>DOB: {s.dob || "—"}</span>
+                      </div>
+                      <div>{renderResult(s)}</div>
+                    </div>
+                    <div className="flex justify-end">{renderActions(s)}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop compact 5-column table (fits container cleanly with no x-scroll) */}
+              <table className="hidden w-full table-auto text-left text-sm md:table">
                 <thead>
                   <tr className="border-b border-border/70 text-xs text-muted-foreground">
-                    <th className="pb-3 pr-3 font-medium">Student ID</th>
-                    <th className="pb-3 pr-3 font-medium">Name</th>
-                    <th className="pb-3 pr-3 font-medium">Contact</th>
-                    <th className="pb-3 pr-3 font-medium">DOB</th>
+                    <th className="pb-3 pr-3 font-medium">Student</th>
+                    <th className="pb-3 pr-3 font-medium">Contact / DOB</th>
                     <th className="pb-3 pr-3 font-medium">Course</th>
                     <th className="pb-3 pr-3 font-medium">Result</th>
                     <th className="pb-3 text-right font-medium">Actions</th>
@@ -221,91 +317,32 @@ export function StudentsTab({
                 <tbody className="divide-y divide-border/50">
                   {filtered.map((s) => (
                     <tr key={s.id} className="align-middle">
-                      <td className="py-3 pr-3 font-mono text-xs font-semibold text-blue-400">
-                        {s.studentId}
+                      <td className="max-w-[180px] py-3 pr-3">
+                        <div className="truncate font-medium text-foreground">
+                          {s.name}
+                        </div>
+                        <div className="font-mono text-xs font-semibold text-blue-400">
+                          {s.studentId}
+                        </div>
                       </td>
-                      <td className="py-3 pr-3 font-medium">{s.name}</td>
                       <td className="py-3 pr-3 font-mono text-xs text-muted-foreground">
-                        {s.contactNumber || "—"}
-                      </td>
-                      <td className="py-3 pr-3 font-mono text-xs text-muted-foreground">
-                        {s.dob || "—"}
+                        <div>{s.contactNumber || "—"}</div>
+                        <div className="text-[11px]">DOB: {s.dob || "—"}</div>
                       </td>
                       <td className="py-3 pr-3">
-                        <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-xs text-blue-400">
+                        <span className="inline-block whitespace-nowrap rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-xs text-blue-400">
                           {categoryMap.get(s.categoryId)?.shortName || s.categoryId}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 text-xs">
-                        {s.result?.status === "submitted" ? (
-                          <div className="space-y-0.5">
-                            <div className="font-mono font-semibold text-foreground">
-                              {s.result.percentage}% · {s.result.gradeLabel}
-                            </div>
-                            <div className="font-mono text-[11px] text-muted-foreground">
-                              Correct {s.result.correctCount}/
-                              {s.result.totalQuestions} · Attempted{" "}
-                              {s.result.attemptedCount}
-                            </div>
-                          </div>
-                        ) : s.result?.status === "in_progress" ? (
-                          <span className="font-mono text-amber-400">
-                            In Progress ({s.result.attemptedCount}/
-                            {s.result.totalQuestions})
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">
-                            Not Attempted
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={s.allowReattempt ? "default" : "outline"}
-                            title={
-                              s.allowReattempt
-                                ? "Re-attempt unlocked (click to lock)"
-                                : "Allow re-attempt"
-                            }
-                            onClick={() => handleQuickReattempt(s)}
-                            className={cn(
-                              "h-8 px-2 text-xs",
-                              s.allowReattempt &&
-                                "bg-amber-500 text-slate-950 hover:bg-amber-400"
-                            )}
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openEdit(s)}
-                            className="h-8 px-2"
-                            aria-label={`Edit ${s.name}`}
-                          >
-                            <Edit2 className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDelete(s)}
-                            className="h-8 px-2 text-destructive hover:bg-destructive/15"
-                            aria-label={`Delete ${s.name}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
+                      <td className="py-3 pr-3 text-xs">{renderResult(s)}</td>
+                      <td className="py-3 text-right whitespace-nowrap">
+                        {renderActions(s)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
