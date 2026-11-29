@@ -1,0 +1,1345 @@
+{
+  "categories": {
+    "graphic": {
+      "id": "graphic",
+      "name": "Graphic Designing (Photoshop & Illustrator)",
+      "shortName": "Graphic Designing",
+      "questionCount": 25,
+      "durationMinutes": 30
+    },
+    "coding": {
+      "id": "coding",
+      "name": "Front-End Web Development & Software Engineering",
+      "shortName": "Web Dev & Software",
+      "questionCount": 50,
+      "durationMinutes": 30
+    }
+  },
+  "students": [
+    {
+      "studentId": "NIIT-G01",
+      "password": "1234",
+      "name": "Rahul Sharma",
+      "categoryId": "graphic"
+    },
+    {
+      "studentId": "NIIT-C01",
+      "password": "1234",
+      "name": "Priya Verma",
+      "categoryId": "coding"
+    },
+    {
+      "studentId": "ADMIN",
+      "password": "admin123",
+      "name": "Admin (Trial Mode)",
+      "categoryId": "graphic",
+      "isTrial": true
+    }
+  ],
+  "questions": {
+    "graphic": [
+      {
+        "id": "graphic-1",
+        "categoryId": "graphic",
+        "questionEn": "What is Adobe Photoshop mainly used for?",
+        "questionHi": "Adobe Photoshop का मुख्य रूप से किस काम के लिए उपयोग किया जाता है?",
+        "options": {
+          "A": "Writing code",
+          "B": "Editing audio",
+          "C": "Building spreadsheets",
+          "D": "Editing and creating raster images"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-2",
+        "categoryId": "graphic",
+        "questionEn": "What is the key difference between a raster image and a vector image?",
+        "questionHi": "रास्टर इमेज और वेक्टर इमेज में मुख्य अंतर क्या है?",
+        "options": {
+          "A": "Vector images are made only of pixels",
+          "B": "There is no difference",
+          "C": "Raster uses pixels; vector uses paths and mathematical shapes",
+          "D": "Raster always prints better"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-3",
+        "categoryId": "graphic",
+        "questionEn": "What is a layer in Photoshop?",
+        "questionHi": "Photoshop में लेयर क्या होती है?",
+        "options": {
+          "A": "A separate level for image content that can be edited independently",
+          "B": "A file format",
+          "C": "A print setting",
+          "D": "A color profile"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-4",
+        "categoryId": "graphic",
+        "questionEn": "Which statement correctly compares the Move Tool and Crop Tool?",
+        "questionHi": "Move Tool और Crop Tool की सही तुलना कौन-सा कथन करता है?",
+        "options": {
+          "A": "Crop moves layers without trimming",
+          "B": "Both tools only resize text",
+          "C": "Move repositions content; Crop trims the canvas or image edges",
+          "D": "Move changes color; Crop draws paths"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-5",
+        "categoryId": "graphic",
+        "questionEn": "What does a selection tool help you do?",
+        "questionHi": "Selection Tool किस काम में मदद करता है?",
+        "options": {
+          "A": "Export a PDF",
+          "B": "Create a new document automatically",
+          "C": "Target a specific area for editing",
+          "D": "Change the monitor brightness"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-6",
+        "categoryId": "graphic",
+        "questionEn": "What is the Brush Tool used for?",
+        "questionHi": "Brush Tool का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Creating a vector file",
+          "B": "Measuring print margins",
+          "C": "Cropping a photograph",
+          "D": "Painting strokes or applying color to an image"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-7",
+        "categoryId": "graphic",
+        "questionEn": "How does the Eraser Tool work on a normal Photoshop layer?",
+        "questionHi": "Photoshop की सामान्य लेयर पर Eraser Tool कैसे काम करता है?",
+        "options": {
+          "A": "It recolors the whole document",
+          "B": "It converts pixels into paths",
+          "C": "It increases image resolution",
+          "D": "It removes pixels, making them transparent or revealing lower layers"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-8",
+        "categoryId": "graphic",
+        "questionEn": "What is the difference between image size and canvas size?",
+        "questionHi": "Image Size और Canvas Size में क्या अंतर है?",
+        "options": {
+          "A": "Image size changes only the file name",
+          "B": "Canvas size changes color mode only",
+          "C": "Image size changes image dimensions/resolution; canvas size changes the workspace around it",
+          "D": "They always do the same thing"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-9",
+        "categoryId": "graphic",
+        "questionEn": "What does resolution describe in a digital image?",
+        "questionHi": "डिजिटल इमेज में Resolution क्या बताता है?",
+        "options": {
+          "A": "The number of layers",
+          "B": "The file extension",
+          "C": "Pixel density or detail, often expressed as pixels per inch for print",
+          "D": "The color temperature of the monitor"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-10",
+        "categoryId": "graphic",
+        "questionEn": "Which color-mode pairing is generally used for screens and process-color printing?",
+        "questionHi": "स्क्रीन और प्रोसेस-कलर प्रिंटिंग के लिए आमतौर पर कौन-सी Color Mode जोड़ी उपयोग की जाती है?",
+        "options": {
+          "A": "Indexed Color for screens; Lab for print",
+          "B": "CMYK for screens; RGB for print",
+          "C": "Grayscale for screens; Bitmap for all print",
+          "D": "RGB for screens; CMYK for print"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-11",
+        "categoryId": "graphic",
+        "questionEn": "What is a layer mask used for?",
+        "questionHi": "Layer Mask का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Changing a file into a font",
+          "B": "Hiding or revealing parts of a layer without permanently deleting them",
+          "C": "Merging all layers permanently",
+          "D": "Increasing canvas resolution"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-12",
+        "categoryId": "graphic",
+        "questionEn": "What is the Clone Stamp Tool designed to do?",
+        "questionHi": "Clone Stamp Tool किस काम के लिए बनाया गया है?",
+        "options": {
+          "A": "Copy pixels from one area to another",
+          "B": "Create editable text",
+          "C": "Make a vector clipping path",
+          "D": "Change the page orientation"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-13",
+        "categoryId": "graphic",
+        "questionEn": "Which is a common way to remove a background in Photoshop?",
+        "questionHi": "Photoshop में बैकग्राउंड हटाने का एक सामान्य तरीका कौन-सा है?",
+        "options": {
+          "A": "Use the ruler tool",
+          "B": "Convert the image to CMYK",
+          "C": "Select the subject, refine the selection, and mask the background",
+          "D": "Increase saturation until it disappears"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-14",
+        "categoryId": "graphic",
+        "questionEn": "What are adjustment layers used for?",
+        "questionHi": "Adjustment Layers का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Storing fonts",
+          "B": "Creating new artboards",
+          "C": "Applying editable color and tone changes without directly changing the original pixels",
+          "D": "Cropping a document"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-15",
+        "categoryId": "graphic",
+        "questionEn": "Why save a Photoshop project as a PSD?",
+        "questionHi": "Photoshop प्रोजेक्ट को PSD के रूप में क्यों सेव करना चाहिए?",
+        "options": {
+          "A": "It removes transparency",
+          "B": "It always creates the smallest file",
+          "C": "It preserves editable layers and other project features",
+          "D": "It turns the image into a spreadsheet"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-16",
+        "categoryId": "graphic",
+        "questionEn": "What is Adobe Illustrator mainly used for?",
+        "questionHi": "Adobe Illustrator का मुख्य रूप से किस काम के लिए उपयोग किया जाता है?",
+        "options": {
+          "A": "Retouching photographs only",
+          "B": "Managing databases",
+          "C": "Recording sound",
+          "D": "Creating and editing vector artwork"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-17",
+        "categoryId": "graphic",
+        "questionEn": "What is a vector graphic?",
+        "questionHi": "वेक्टर ग्राफ़िक क्या होता है?",
+        "options": {
+          "A": "A scanned paper document",
+          "B": "Artwork made from mathematically defined paths and shapes",
+          "C": "An image made only of fixed pixels",
+          "D": "A type of audio file"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-18",
+        "categoryId": "graphic",
+        "questionEn": "How does a vector image differ from a raster image?",
+        "questionHi": "वेक्टर इमेज, रास्टर इमेज से किस प्रकार अलग होती है?",
+        "options": {
+          "A": "They are identical formats",
+          "B": "Vector artwork can scale without pixelation; raster artwork is made of pixels",
+          "C": "Vector artwork cannot be resized",
+          "D": "Raster artwork can never use color"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-19",
+        "categoryId": "graphic",
+        "questionEn": "What is the Selection Tool in Illustrator used for?",
+        "questionHi": "Illustrator में Selection Tool का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Editing individual anchor points only",
+          "B": "Selecting and moving whole objects",
+          "C": "Changing the document language",
+          "D": "Painting pixels"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-20",
+        "categoryId": "graphic",
+        "questionEn": "What is the Direct Selection Tool used for?",
+        "questionHi": "Direct Selection Tool का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Exporting artwork",
+          "B": "Moving the entire page",
+          "C": "Changing the screen resolution",
+          "D": "Selecting and editing individual anchor points or path segments"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-21",
+        "categoryId": "graphic",
+        "questionEn": "What can you create with the Pen Tool?",
+        "questionHi": "Pen Tool से आप क्या बना सकते हैं?",
+        "options": {
+          "A": "Audio waveforms",
+          "B": "Precise straight and curved paths",
+          "C": "Tables of data",
+          "D": "Only pixel brushes"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-22",
+        "categoryId": "graphic",
+        "questionEn": "What are anchor points and paths?",
+        "questionHi": "Anchor Points और Paths क्या होते हैं?",
+        "options": {
+          "A": "They are tools for measuring pixels only",
+          "B": "Anchor points define positions/curves; paths connect them to form shapes or lines",
+          "C": "They are export settings",
+          "D": "Anchor points are colors; paths are layers"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-23",
+        "categoryId": "graphic",
+        "questionEn": "What is the Shape Builder Tool used for?",
+        "questionHi": "Shape Builder Tool का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Setting print resolution",
+          "B": "Typing on a path only",
+          "C": "Combining or subtracting overlapping shape areas interactively",
+          "D": "Retouching photographs"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-24",
+        "categoryId": "graphic",
+        "questionEn": "What is the difference between fill and stroke?",
+        "questionHi": "Fill और Stroke में क्या अंतर है?",
+        "options": {
+          "A": "Both mean opacity",
+          "B": "Fill is the outline; stroke is the inside",
+          "C": "Fill is for text only",
+          "D": "Fill colors the inside of a shape; stroke colors its outline"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-25",
+        "categoryId": "graphic",
+        "questionEn": "What is the purpose of the Layers panel in Illustrator?",
+        "questionHi": "Illustrator में Layers Panel का क्या उद्देश्य है?",
+        "options": {
+          "A": "Compressing the file automatically",
+          "B": "Organizing objects into manageable, ordered layers",
+          "C": "Adjusting audio levels",
+          "D": "Changing screen brightness"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-26",
+        "categoryId": "graphic",
+        "questionEn": "What does the Align panel help you do?",
+        "questionHi": "Align Panel किस काम में मदद करता है?",
+        "options": {
+          "A": "Line up or distribute objects relative to each other or an artboard",
+          "B": "Edit raster pixels",
+          "C": "Choose a font license",
+          "D": "Change a path into a photograph"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-27",
+        "categoryId": "graphic",
+        "questionEn": "What is a clipping mask?",
+        "questionHi": "Clipping Mask क्या होता है?",
+        "options": {
+          "A": "A tool that permanently deletes all hidden artwork",
+          "B": "A shape that controls which parts of artwork are visible",
+          "C": "A color palette",
+          "D": "An artboard ruler"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-28",
+        "categoryId": "graphic",
+        "questionEn": "How do grouping and combining shapes differ?",
+        "questionHi": "Shapes को Group करने और Combine करने में क्या अंतर है?",
+        "options": {
+          "A": "They are always identical",
+          "B": "Grouping deletes objects; combining locks them",
+          "C": "Grouping keeps objects separate but linked for handling; combining makes new shape geometry",
+          "D": "Combining only changes object color"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-29",
+        "categoryId": "graphic",
+        "questionEn": "Why are vector graphics useful for logos?",
+        "questionHi": "लोगो के लिए वेक्टर ग्राफ़िक्स उपयोगी क्यों होते हैं?",
+        "options": {
+          "A": "They can scale to many sizes while staying crisp",
+          "B": "They can only be used on websites",
+          "C": "They cannot be recolored",
+          "D": "They always contain photographs"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-30",
+        "categoryId": "graphic",
+        "questionEn": "Which set contains common formats for exporting Illustrator artwork?",
+        "questionHi": "Illustrator आर्टवर्क एक्सपोर्ट करने के सामान्य फ़ॉर्मैट किस विकल्प में हैं?",
+        "options": {
+          "A": "CSV, SQL, and WAV",
+          "B": "EXE, DLL, and BAT",
+          "C": "DOCX, XLSX, and MP3",
+          "D": "PDF, SVG, PNG, and JPEG"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-31",
+        "categoryId": "graphic",
+        "questionEn": "What is graphic design, and what is its main purpose?",
+        "questionHi": "ग्राफ़िक डिज़ाइन क्या है और इसका मुख्य उद्देश्य क्या है?",
+        "options": {
+          "A": "Decorating pages without considering an audience",
+          "B": "Communicating a message or information through visual elements",
+          "C": "Repairing computer hardware",
+          "D": "Writing computer programs"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-32",
+        "categoryId": "graphic",
+        "questionEn": "What does balance mean in a design?",
+        "questionHi": "डिज़ाइन में Balance का क्या अर्थ है?",
+        "options": {
+          "A": "All content must be centered",
+          "B": "The visual weight of elements feels stable and intentional",
+          "C": "Every item must be identical",
+          "D": "A design must use two colors"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-33",
+        "categoryId": "graphic",
+        "questionEn": "What is contrast in graphic design?",
+        "questionHi": "ग्राफ़िक डिज़ाइन में Contrast क्या होता है?",
+        "options": {
+          "A": "A noticeable difference between elements that helps distinguish them",
+          "B": "The removal of all color",
+          "C": "A type of file compression",
+          "D": "The use of one identical size everywhere"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-34",
+        "categoryId": "graphic",
+        "questionEn": "What does alignment mean in page layout?",
+        "questionHi": "पेज लेआउट में Alignment का क्या अर्थ है?",
+        "options": {
+          "A": "Adding a drop shadow to each object",
+          "B": "Rotating all text",
+          "C": "Placing elements along shared edges or guides to create order",
+          "D": "Making every object the same color"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-35",
+        "categoryId": "graphic",
+        "questionEn": "What is visual hierarchy?",
+        "questionHi": "Visual Hierarchy क्या होती है?",
+        "options": {
+          "A": "A list of software versions",
+          "B": "The arrangement that signals the order in which viewers should notice information",
+          "C": "A method for merging layers",
+          "D": "A rule that all text be the same size"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-36",
+        "categoryId": "graphic",
+        "questionEn": "How can size and placement guide a viewer’s attention?",
+        "questionHi": "आकार और स्थान दर्शक का ध्यान कैसे निर्देशित कर सकते हैं?",
+        "options": {
+          "A": "Smaller elements are always noticed first",
+          "B": "Only color can guide attention",
+          "C": "They have no effect on attention",
+          "D": "Larger or prominent placement can make an element noticed sooner"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-37",
+        "categoryId": "graphic",
+        "questionEn": "What does proximity mean in design?",
+        "questionHi": "डिज़ाइन में Proximity का क्या अर्थ है?",
+        "options": {
+          "A": "Making every element overlap",
+          "B": "Placing related items near each other to show they belong together",
+          "C": "Reducing image resolution",
+          "D": "Using only nearby colors on a wheel"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-38",
+        "categoryId": "graphic",
+        "questionEn": "What is repetition used for in a design?",
+        "questionHi": "डिज़ाइन में Repetition का उपयोग किसलिए किया जाता है?",
+        "options": {
+          "A": "Removing visual hierarchy",
+          "B": "Making every page unrelated",
+          "C": "Changing file types",
+          "D": "Repeating visual features to build consistency and cohesion"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-39",
+        "categoryId": "graphic",
+        "questionEn": "What is white space?",
+        "questionHi": "White Space क्या होता है?",
+        "options": {
+          "A": "Empty space around or between elements that supports clarity and focus",
+          "B": "A mandatory blank page",
+          "C": "Only the color white in a photograph",
+          "D": "An unprinted file"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-40",
+        "categoryId": "graphic",
+        "questionEn": "What does unity mean in graphic design?",
+        "questionHi": "ग्राफ़िक डिज़ाइन में Unity का क्या अर्थ है?",
+        "options": {
+          "A": "A page must contain one object",
+          "B": "All colors must be bright",
+          "C": "The parts of a design work together as a coherent whole",
+          "D": "Every element must be the same shape"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "graphic-41",
+        "categoryId": "graphic",
+        "questionEn": "How do design elements and design principles differ?",
+        "questionHi": "डिज़ाइन Elements और Design Principles में क्या अंतर है?",
+        "options": {
+          "A": "Elements are rules; principles are file formats",
+          "B": "Elements are visual building blocks; principles describe how to organize them",
+          "C": "Elements apply only to print",
+          "D": "They mean exactly the same thing"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-42",
+        "categoryId": "graphic",
+        "questionEn": "How can typography affect a design?",
+        "questionHi": "Typography किसी डिज़ाइन को कैसे प्रभावित कर सकती है?",
+        "options": {
+          "A": "It controls only the paper size",
+          "B": "It replaces the need for layout",
+          "C": "It changes image resolution",
+          "D": "It affects readability, hierarchy, and the tone or mood"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-43",
+        "categoryId": "graphic",
+        "questionEn": "What are the primary colors in traditional subtractive color theory?",
+        "questionHi": "पारंपरिक Subtractive Color Theory में प्राथमिक रंग कौन-से हैं?",
+        "options": {
+          "A": "Red, green, and blue",
+          "B": "Black, white, and gray",
+          "C": "Cyan, magenta, and yellow",
+          "D": "Red, yellow, and blue"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-44",
+        "categoryId": "graphic",
+        "questionEn": "How are secondary colors traditionally made?",
+        "questionHi": "पारंपरिक रूप से द्वितीयक रंग कैसे बनाए जाते हैं?",
+        "options": {
+          "A": "By mixing two primary colors",
+          "B": "By lowering image resolution",
+          "C": "By mixing black with white only",
+          "D": "By adding a texture"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "graphic-45",
+        "categoryId": "graphic",
+        "questionEn": "What is a complementary color scheme?",
+        "questionHi": "Complementary Color Scheme क्या होती है?",
+        "options": {
+          "A": "A palette with one color at several sizes",
+          "B": "A set of neighboring colors on the color wheel",
+          "C": "A palette of only neutral grays",
+          "D": "A pairing of colors opposite each other on the color wheel"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-46",
+        "categoryId": "graphic",
+        "questionEn": "What is an analogous color scheme?",
+        "questionHi": "Analogous Color Scheme क्या होती है?",
+        "options": {
+          "A": "A pair of opposite colors only",
+          "B": "A group of neighboring colors on the color wheel",
+          "C": "A set of unrelated colors selected at random",
+          "D": "A combination of black and white only"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "graphic-47",
+        "categoryId": "graphic",
+        "questionEn": "What is the general difference between warm and cool colors?",
+        "questionHi": "Warm और Cool रंगों में सामान्य अंतर क्या है?",
+        "options": {
+          "A": "Warm colors are always light; cool colors are always dark",
+          "B": "Warm colors are for print; cool colors are for screens",
+          "C": "There is no distinction",
+          "D": "Warm colors tend toward red, orange, and yellow; cool colors toward blue, green, and violet"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-48",
+        "categoryId": "graphic",
+        "questionEn": "What do hue, saturation, and value describe?",
+        "questionHi": "Hue, Saturation और Value क्या दर्शाते हैं?",
+        "options": {
+          "A": "They all mean brightness",
+          "B": "Hue is resolution, saturation is size, value is file weight",
+          "C": "They are three image file formats",
+          "D": "Hue is color family, saturation is intensity, and value is lightness or darkness"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-49",
+        "categoryId": "graphic",
+        "questionEn": "How can color contrast improve readability?",
+        "questionHi": "Color Contrast पठनीयता को कैसे बेहतर बना सकता है?",
+        "options": {
+          "A": "It removes the need for spacing",
+          "B": "It guarantees that every viewer sees color the same way",
+          "C": "It always makes text smaller",
+          "D": "It can make text and key details easier to distinguish from the background"
+        },
+        "correctOption": "D"
+      },
+      {
+        "id": "graphic-50",
+        "categoryId": "graphic",
+        "questionEn": "Why consider color meaning and audience when choosing a palette?",
+        "questionHi": "रंगों का पैलेट चुनते समय रंगों के अर्थ और दर्शकों पर विचार क्यों करना चाहिए?",
+        "options": {
+          "A": "Audience matters only for photographs",
+          "B": "Color associations and visibility can vary across contexts and audiences",
+          "C": "Color never affects interpretation",
+          "D": "A palette should be chosen only by file size"
+        },
+        "correctOption": "B"
+      }
+    ],
+    "coding": [
+      {
+        "id": "coding-1",
+        "categoryId": "coding",
+        "questionEn": "What does HTML stand for?",
+        "questionHi": "HTML का पूरा नाम क्या है?",
+        "options": {
+          "A": "HyperText Markup Language",
+          "B": "High Transfer Machine Language",
+          "C": "Hyperlink Text Management Layer",
+          "D": "Home Tool Markup Language"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "coding-2",
+        "categoryId": "coding",
+        "questionEn": "Which line is written at the beginning (1st line) at the very top to define an HTML5 document?",
+        "questionHi": "HTML5 डॉक्यूमेंट को परिभाषित करने के लिए फ़ाइल की शुरुआत में (पहली लाइन पर) कौन-सी लाइन लिखी जाती है?",
+        "options": {
+          "A": "`<html version=\"5\">`",
+          "B": "`<!DOCTYPE html>`",
+          "C": "`<meta html=\"5\">`",
+          "D": "`<?xml version=\"1.0\"?>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-3",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag contains all the visible content displayed on a web page?",
+        "questionHi": "वेब पेज पर दिखाई देने वाला सारा कंटेंट किस HTML टैग के अंदर रखा जाता है?",
+        "options": {
+          "A": "`<head>`",
+          "B": "`<title>`",
+          "C": "`<body>`",
+          "D": "`<meta>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-4",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag contains metadata, page title, and links to external stylesheets?",
+        "questionHi": "किस HTML टैग के अंदर मेटाडेटा, पेज टाइटल और बाहरी स्टाइलशीट के लिंक रखे जाते हैं?",
+        "options": {
+          "A": "`<header>`",
+          "B": "`<head>`",
+          "C": "`<meta>`",
+          "D": "`<section>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-5",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag creates the largest and most important heading?",
+        "questionHi": "सबसे बड़ी और सबसे महत्वपूर्ण हेडिंग बनाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<h6>`",
+          "B": "`<head>`",
+          "C": "`<h1>`",
+          "D": "`<header>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-6",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag defines a paragraph of text?",
+        "questionHi": "टेक्स्ट का पैराग्राफ बनाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<para>`",
+          "B": "`<text>`",
+          "C": "`<p>`",
+          "D": "`<pg>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-7",
+        "categoryId": "coding",
+        "questionEn": "Which attribute specifies the destination URL in an `<a>` anchor tag?",
+        "questionHi": "`<a>` एंकर टैग में गंतव्य (destination) URL बताने के लिए कौन-सा एट्रिब्यूट उपयोग होता है?",
+        "options": {
+          "A": "`src`",
+          "B": "`href`",
+          "C": "`link`",
+          "D": "`action`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-8",
+        "categoryId": "coding",
+        "questionEn": "Which attribute value opens a hyperlink in a new browser tab or window?",
+        "questionHi": "हाइपरलिंक को नए ब्राउज़र टैब या विंडो में खोलने के लिए कौन-सा एट्रिब्यूट मान उपयोग होता है?",
+        "options": {
+          "A": "`target=\"_self\"`",
+          "B": "`target=\"_blank\"`",
+          "C": "`open=\"new\"`",
+          "D": "`rel=\"tab\"`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-9",
+        "categoryId": "coding",
+        "questionEn": "Which attribute specifies the image file path in an `<img>` tag?",
+        "questionHi": "`<img>` टैग में इमेज फ़ाइल का पाथ बताने के लिए कौन-सा एट्रिब्यूट उपयोग होता है?",
+        "options": {
+          "A": "`href`",
+          "B": "`src`",
+          "C": "`path`",
+          "D": "`url`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-10",
+        "categoryId": "coding",
+        "questionEn": "What is the purpose of the `alt` attribute on an `<img>` element?",
+        "questionHi": "`<img>` एलिमेंट पर `alt` एट्रिब्यूट का उद्देश्य क्या है?",
+        "options": {
+          "A": "Adjusts image resolution automatically",
+          "B": "Provides alternative text for screen readers and when the image fails to load",
+          "C": "Adds a rounded border around the image",
+          "D": "Compresses image file size"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-11",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag creates an unordered (bulleted) list?",
+        "questionHi": "अनऑर्डर्ड (बुलेट वाली) लिस्ट बनाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<ol>`",
+          "B": "`<li>`",
+          "C": "`<ul>`",
+          "D": "`<dl>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-12",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag creates a numbered (ordered) list?",
+        "questionHi": "नंबर वाली (ordered) लिस्ट बनाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<ul>`",
+          "B": "`<ol>`",
+          "C": "`<list>`",
+          "D": "`<li>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-13",
+        "categoryId": "coding",
+        "questionEn": "Which tag defines a single row inside an HTML `<table>`?",
+        "questionHi": "HTML `<table>` के अंदर एक पंक्ति (row) बनाने के लिए कौन-सा टैग उपयोग होता है?",
+        "options": {
+          "A": "`<td>`",
+          "B": "`<th>`",
+          "C": "`<tr>`",
+          "D": "`<row>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-14",
+        "categoryId": "coding",
+        "questionEn": "Which tag defines a header cell in an HTML table?",
+        "questionHi": "HTML टेबल में हेडर सेल (header cell) बनाने के लिए कौन-सा टैग उपयोग होता है?",
+        "options": {
+          "A": "`<td>`",
+          "B": "`<th>`",
+          "C": "`<tr>`",
+          "D": "`<thead>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-15",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag inserts a single line break without starting a new paragraph?",
+        "questionHi": "नया पैराग्राफ शुरू किए बिना एक लाइन ब्रेक डालने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<lb>`",
+          "B": "`<break>`",
+          "C": "`<br>`",
+          "D": "`<hr>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-16",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag draws a thematic horizontal divider line?",
+        "questionHi": "क्षैतिज विभाजक रेखा (horizontal line) दिखाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<line>`",
+          "B": "`<hr>`",
+          "C": "`<br>`",
+          "D": "`<divider>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-17",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag is used to create a clickable button on a web page?",
+        "questionHi": "वेब पेज पर क्लिक करने योग्य बटन बनाने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<click>`",
+          "B": "`<button>`",
+          "C": "`<btn>`",
+          "D": "`<press>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-18",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag creates a dropdown menu for choosing from a list of options?",
+        "questionHi": "विकल्पों की सूची में से चुनने के लिए ड्रॉपडाउन मेन्यू बनाने वाला HTML टैग कौन-सा है?",
+        "options": {
+          "A": "`<dropdown>`",
+          "B": "`<select>`",
+          "C": "`<list>`",
+          "D": "`<menu>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-19",
+        "categoryId": "coding",
+        "questionEn": "Which HTML input type masks typed characters for secrets?",
+        "questionHi": "गुप्त टेक्स्ट (पासवर्ड) लिखते समय अक्षरों को छुपाने के लिए कौन-सा `<input>` टाइप उपयोग होता है?",
+        "options": {
+          "A": "`type=\"text\"`",
+          "B": "`type=\"hidden\"`",
+          "C": "`type=\"password\"`",
+          "D": "`type=\"secret\"`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-20",
+        "categoryId": "coding",
+        "questionEn": "Which attribute forces a form input to be filled before the form can be submitted?",
+        "questionHi": "फ़ॉर्म सबमिट होने से पहले किसी इनपुट फ़ील्ड को भरना अनिवार्य करने के लिए कौन-सा एट्रिब्यूट उपयोग होता है?",
+        "options": {
+          "A": "`validate`",
+          "B": "`mandatory`",
+          "C": "`required`",
+          "D": "`checked`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-21",
+        "categoryId": "coding",
+        "questionEn": "Which attribute associates a `<label>` with a specific `<input>` element's `id`?",
+        "questionHi": "किसी `<label>` को `<input>` एलिमेंट के `id` से जोड़ने के लिए कौन-सा एट्रिब्यूट उपयोग होता है?",
+        "options": {
+          "A": "`name`",
+          "B": "`for`",
+          "C": "`target`",
+          "D": "`bind`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-22",
+        "categoryId": "coding",
+        "questionEn": "Which HTML element creates a multi-line text input box?",
+        "questionHi": "मल्टी-लाइन (कई पंक्तियों वाला) टेक्स्ट इनपुट बॉक्स बनाने के लिए कौन-सा HTML एलिमेंट उपयोग होता है?",
+        "options": {
+          "A": "`<input type=\"multiline\">`",
+          "B": "`<textbox>`",
+          "C": "`<textarea>`",
+          "D": "`<text>`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-23",
+        "categoryId": "coding",
+        "questionEn": "Which HTML tag links an external CSS stylesheet inside `<head>`?",
+        "questionHi": "`<head>` के अंदर बाहरी CSS स्टाइलशीट जोड़ने के लिए कौन-सा HTML टैग उपयोग होता है?",
+        "options": {
+          "A": "`<style src=\"style.css\">`",
+          "B": "`<link rel=\"stylesheet\" href=\"style.css\">`",
+          "C": "`<css href=\"style.css\">`",
+          "D": "`<script src=\"style.css\">`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-24",
+        "categoryId": "coding",
+        "questionEn": "Which HTML5 tag is used to embed and play a video on a web page?",
+        "questionHi": "वेब पेज पर वीडियो जोड़ने और चलाने के लिए कौन-सा HTML5 टैग उपयोग होता है?",
+        "options": {
+          "A": "`<media>`",
+          "B": "`<video>`",
+          "C": "`<movie>`",
+          "D": "`<play>`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-25",
+        "categoryId": "coding",
+        "questionEn": "Which HTML attribute shows a short hint inside an empty input field before the user types?",
+        "questionHi": "यूज़र के टाइप करने से पहले खाली इनपुट बॉक्स के अंदर छोटा संकेत (hint) दिखाने के लिए कौन-सा एट्रिब्यूट उपयोग होता है?",
+        "options": {
+          "A": "`hint`",
+          "B": "`placeholder`",
+          "C": "`label`",
+          "D": "`preview`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-26",
+        "categoryId": "coding",
+        "questionEn": "What does CSS stand for?",
+        "questionHi": "CSS का पूरा नाम क्या है?",
+        "options": {
+          "A": "Cascading Style Sheets",
+          "B": "Computer Style Syntax",
+          "C": "Creative Sheet System",
+          "D": "Coded Styling Structure"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "coding-27",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property changes the text color of an element?",
+        "questionHi": "किसी एलिमेंट के टेक्स्ट का रंग बदलने के लिए कौन-सी CSS प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`font-color`",
+          "B": "`text-color`",
+          "C": "`color`",
+          "D": "`foreground`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-28",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property sets the background color of an element?",
+        "questionHi": "किसी एलिमेंट का बैकग्राउंड रंग सेट करने के लिए कौन-सी CSS प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`bgcolor`",
+          "B": "`background-color`",
+          "C": "`surface-color`",
+          "D": "`color-fill`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-29",
+        "categoryId": "coding",
+        "questionEn": "In CSS, which selector targets an element with `id=\"navbar\"`?",
+        "questionHi": "CSS में `id=\"navbar\"` वाले एलिमेंट को टारगेट करने के लिए कौन-सा सेलेक्टर उपयोग होता है?",
+        "options": {
+          "A": "`.navbar`",
+          "B": "`#navbar`",
+          "C": "`*navbar`",
+          "D": "`@navbar`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-30",
+        "categoryId": "coding",
+        "questionEn": "In CSS, which selector targets all elements with `class=\"card\"`?",
+        "questionHi": "CSS में `class=\"card\"` वाले सभी एलिमेंट्स को टारगेट करने के लिए कौन-सा सेलेक्टर उपयोग होता है?",
+        "options": {
+          "A": "`#card`",
+          "B": "`.card`",
+          "C": "`:card`",
+          "D": "`$card`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-31",
+        "categoryId": "coding",
+        "questionEn": "Which CSS selector has the highest specificity among the following?",
+        "questionHi": "निम्नलिखित में से किस CSS सेलेक्टर की स्पेसिफ़िसिटी (specificity) सबसे अधिक होती है?",
+        "options": {
+          "A": "Element selector (`p`)",
+          "B": "Class selector (`.box`)",
+          "C": "ID selector (`#main`)",
+          "D": "Universal selector (`*`)"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-32",
+        "categoryId": "coding",
+        "questionEn": "In the CSS Box Model, which area sits between the content and the border?",
+        "questionHi": "CSS बॉक्स मॉडल में कंटेंट और बॉर्डर के बीच कौन-सा क्षेत्र होता है?",
+        "options": {
+          "A": "Margin",
+          "B": "Padding",
+          "C": "Outline",
+          "D": "Gutter"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-33",
+        "categoryId": "coding",
+        "questionEn": "In the CSS Box Model, which property adds space outside an element's border?",
+        "questionHi": "CSS बॉक्स मॉडल में बॉर्डर के बाहर खाली स्थान जोड़ने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`padding`",
+          "B": "`spacing`",
+          "C": "`margin`",
+          "D": "`gap`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-34",
+        "categoryId": "coding",
+        "questionEn": "What does `box-sizing: border-box;` do?",
+        "questionHi": "`box-sizing: border-box;` CSS में क्या करता है?",
+        "options": {
+          "A": "Includes padding and border inside the element's specified width and height",
+          "B": "Removes all margins automatically",
+          "C": "Converts block elements to inline",
+          "D": "Hides horizontal scrollbars"
+        },
+        "correctOption": "A"
+      },
+      {
+        "id": "coding-35",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property rounds the corners of an element's border?",
+        "questionHi": "किसी एलिमेंट के बॉर्डर के कोनों को गोल करने के लिए कौन-सी CSS प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`corner-style`",
+          "B": "`border-curve`",
+          "C": "`border-radius`",
+          "D": "`round-edge`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-36",
+        "categoryId": "coding",
+        "questionEn": "Which CSS `transform` function rotates an element clockwise by a given angle such as `45deg`?",
+        "questionHi": "किसी एलिमेंट को `45deg` जैसे कोण पर घुमाने के लिए CSS `transform` का कौन-सा फ़ंक्शन उपयोग होता है?",
+        "options": {
+          "A": "`skew(45deg)`",
+          "B": "`scale(45deg)`",
+          "C": "`rotate(45deg)`",
+          "D": "`translate(45deg)`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-37",
+        "categoryId": "coding",
+        "questionEn": "Which CSS unit represents 1% of the browser viewport height?",
+        "questionHi": "ब्राउज़र व्यूपोर्ट की ऊँचाई के 1% को दर्शाने वाली CSS यूनिट कौन-सी है?",
+        "options": {
+          "A": "`vw`",
+          "B": "`vh`",
+          "C": "`rem`",
+          "D": "`%`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-38",
+        "categoryId": "coding",
+        "questionEn": "Which CSS `display` value arranges direct children in a one-dimensional flexible row or column?",
+        "questionHi": "डायरेक्ट चाइल्ड एलिमेंट्स को एक-आयामी (row या column) लचीले लेआउट में रखने के लिए कौन-सी `display` वैल्यू उपयोग होती है?",
+        "options": {
+          "A": "`display: block`",
+          "B": "`display: inline`",
+          "C": "`display: flex`",
+          "D": "`display: table`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-39",
+        "categoryId": "coding",
+        "questionEn": "In Flexbox, which property aligns items along the main axis (horizontally in `row` direction)?",
+        "questionHi": "फ़्लेक्सबॉक्स में मुख्य अक्ष (main axis) के साथ आइटम्स को संरेखित करने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`align-items`",
+          "B": "`justify-content`",
+          "C": "`flex-wrap`",
+          "D": "`place-self`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-40",
+        "categoryId": "coding",
+        "questionEn": "In Flexbox, which property aligns items along the cross axis (vertically in `row` direction)?",
+        "questionHi": "फ़्लेक्सबॉक्स में क्रॉस अक्ष (cross axis) के साथ आइटम्स को संरेखित करने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`justify-content`",
+          "B": "`align-items`",
+          "C": "`flex-direction`",
+          "D": "`order`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-41",
+        "categoryId": "coding",
+        "questionEn": "Which Flexbox property allows items to wrap onto multiple lines when they exceed container width?",
+        "questionHi": "कंटेनर की चौड़ाई से अधिक होने पर फ़्लेक्स आइटम्स को अगली पंक्ति में लाने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`flex-flow-line`",
+          "B": "`flex-wrap: wrap`",
+          "C": "`overflow: wrap`",
+          "D": "`display: multi`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-42",
+        "categoryId": "coding",
+        "questionEn": "Which CSS layout system is built for two-dimensional layouts (rows AND columns together)?",
+        "questionHi": "दो-आयामी लेआउट (rows और columns एक साथ) बनाने के लिए कौन-सा CSS लेआउट सिस्टम उपयोग होता है?",
+        "options": {
+          "A": "Flexbox",
+          "B": "Float",
+          "C": "CSS Grid",
+          "D": "Inline-Block"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-43",
+        "categoryId": "coding",
+        "questionEn": "Which CSS `position` value keeps an element fixed relative to the browser viewport even while scrolling?",
+        "questionHi": "स्क्रॉल करने पर भी एलिमेंट को ब्राउज़र व्यूपोर्ट के सापेक्ष स्थिर रखने के लिए कौन-सी `position` वैल्यू उपयोग होती है?",
+        "options": {
+          "A": "`relative`",
+          "B": "`absolute`",
+          "C": "`fixed`",
+          "D": "`static`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-44",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property controls the vertical stacking order of overlapping positioned elements?",
+        "questionHi": "ओवरलैप होने वाले पोजीशन्ड एलिमेंट्स का स्टैकिंग ऑर्डर (ऊपर-नीचे क्रम) कौन-सी CSS प्रॉपर्टी तय करती है?",
+        "options": {
+          "A": "`layer-index`",
+          "B": "`z-index`",
+          "C": "`stack-order`",
+          "D": "`depth`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-45",
+        "categoryId": "coding",
+        "questionEn": "Which CSS pseudo-class applies styles when the user moves the mouse pointer over an element?",
+        "questionHi": "जब यूज़र किसी एलिमेंट के ऊपर माउस ले जाता है, तब स्टाइल लागू करने के लिए कौन-सा CSS सूडो-क्लास उपयोग होता है?",
+        "options": {
+          "A": "`:active`",
+          "B": "`:focus`",
+          "C": "`:hover`",
+          "D": "`:visited`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-46",
+        "categoryId": "coding",
+        "questionEn": "In CSS Grid, which property defines the number and size of columns in a grid container?",
+        "questionHi": "CSS Grid कंटेनर में कॉलम की संख्या और उनकी चौड़ाई तय करने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`grid-columns-count`",
+          "B": "`grid-template-columns`",
+          "C": "`grid-auto-layout`",
+          "D": "`column-flex`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-47",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property controls the boldness (thickness) of text?",
+        "questionHi": "टेक्स्ट की मोटाई (boldness) को नियंत्रित करने के लिए कौन-सी CSS प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`font-style`",
+          "B": "`font-weight`",
+          "C": "`text-bold`",
+          "D": "`font-variant`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-48",
+        "categoryId": "coding",
+        "questionEn": "In Flexbox, which property stacks flex items vertically instead of horizontally?",
+        "questionHi": "फ़्लेक्सबॉक्स में आइटम्स को क्षैतिज (row) के बजाय लंबवत (column) क्रम में लगाने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`flex-align: column`",
+          "B": "`flex-direction: column`",
+          "C": "`justify-items: vertical`",
+          "D": "`align-content: column`"
+        },
+        "correctOption": "B"
+      },
+      {
+        "id": "coding-49",
+        "categoryId": "coding",
+        "questionEn": "Which CSS property adds spacing between rows and columns inside both Flexbox and Grid containers?",
+        "questionHi": "फ़्लेक्सबॉक्स और CSS Grid दोनों कंटेनरों में पंक्तियों और कॉलम के बीच खाली जगह (spacing) जोड़ने के लिए कौन-सी प्रॉपर्टी उपयोग होती है?",
+        "options": {
+          "A": "`cell-space`",
+          "B": "`margin-between`",
+          "C": "`gap`",
+          "D": "`inner-pad`"
+        },
+        "correctOption": "C"
+      },
+      {
+        "id": "coding-50",
+        "categoryId": "coding",
+        "questionEn": "Which CSS `transform` function enlarges or shrinks the size of an element (for example, `1.2` on hover)?",
+        "questionHi": "किसी एलिमेंट का आकार बढ़ाने या घटाने (जैसे होवर पर `1.2` गुना करने) के लिए CSS `transform` का कौन-सा फ़ंक्शन उपयोग होता है?",
+        "options": {
+          "A": "`resize(1.2)`",
+          "B": "`zoom-in(1.2)`",
+          "C": "`scale(1.2)`",
+          "D": "`expand(1.2)`"
+        },
+        "correctOption": "C"
+      }
+    ]
+  }
+}
