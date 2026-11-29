@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Option, Select } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import type { AdminStudent, CategoryId, CourseCategory } from "@/types/exam";
 import { cn } from "@/lib/utils";
@@ -434,18 +435,17 @@ export function StudentsTab({
 
                 <div className="grid gap-1.5">
                   <Label htmlFor="stu-course">Course</Label>
-                  <select
+                  <Select
                     id="stu-course"
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value as CategoryId)}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70"
+                    onChange={setCategoryId}
                   >
                     {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
+                      <Option key={c.id} value={c.id}>
                         {c.name}
-                      </option>
+                      </Option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 {modalMode === "edit" && (

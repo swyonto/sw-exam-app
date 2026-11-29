@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Option, Select } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import type {
   CategoryId,
@@ -553,18 +554,19 @@ export function CoursesTab({
 
                 <div className="grid gap-1.5">
                   <Label htmlFor="q-ans">Correct Option</Label>
-                  <select
+                  <Select
                     id="q-ans"
                     value={correctOpt}
-                    onChange={(e) => setCorrectOpt(e.target.value as OptionKey)}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground"
+                    onChange={setCorrectOpt}
+                    className="font-mono"
+                    menuClassName="font-mono"
                   >
                     {OPTION_KEYS.map((k) => (
-                      <option key={k} value={k}>
+                      <Option key={k} value={k}>
                         Option {k}
-                      </option>
+                      </Option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
