@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --canvas-bg: #f4f4f5;
   --glass-bg: rgba(255, 255, 255, 0.82);
   --glass-border: rgba(24, 24, 27, 0.12);
@@ -49,6 +50,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --canvas-bg: #09090b;
   --glass-bg: rgba(18, 18, 20, 0.76);
   --glass-border: rgba(255, 255, 255, 0.11);
@@ -140,6 +142,16 @@
     font-family: var(--font-sans);
     background-color: var(--canvas-bg);
     color: var(--foreground);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
   }
 }
 
