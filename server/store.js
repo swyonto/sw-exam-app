@@ -194,8 +194,8 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
   const adminHash = hashPassword(adminPassword);
   await pool.query(
     `INSERT INTO users (student_id, password_hash, role, name, category_id, allow_reattempt)
-     VALUES ($1, $2, 'admin', 'Admin (Trial Mode)', 'graphic', TRUE)
-     ON CONFLICT (student_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin'`,
+     VALUES ($1, $2, 'admin', 'Admin (Trial Mode)', 'coding', TRUE)
+     ON CONFLICT (student_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin', category_id = EXCLUDED.category_id`,
     [adminId, adminHash]
   );
 
@@ -650,7 +650,7 @@ function createMemoryStore({ adminId, adminPassword }) {
       name: "Admin (Trial Mode)",
       contactNumber: "",
       dob: "",
-      categoryId: "graphic",
+      categoryId: "coding",
       allowReattempt: true,
       createdAt: new Date().toISOString(),
     },
