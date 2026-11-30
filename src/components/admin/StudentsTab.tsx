@@ -1,5 +1,8 @@
 import * as React from "react";
 import {
+  ChevronDown,
+  ChevronUp,
+  ChevronsUpDown,
   Edit2,
   Plus,
   RotateCcw,
@@ -42,6 +45,10 @@ export function StudentsTab({
 }: StudentsTabProps) {
   const [search, setSearch] = React.useState("");
   const [courseFilter, setCourseFilter] = React.useState<"all" | CategoryId>("all");
+  type SortKey = "name" | "studentId" | "categoryId" | "result";
+  type SortDir = "asc" | "desc";
+  const [sortKey, setSortKey] = React.useState<SortKey>("name");
+  const [sortDir, setSortDir] = React.useState<SortDir>("asc");
   const [modalMode, setModalMode] = React.useState<"add" | "edit" | null>(null);
   const [editingStudent, setEditingStudent] = React.useState<AdminStudent | null>(
     null
@@ -61,16 +68,45 @@ export function StudentsTab({
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    return students.filter((s) => {
+    const list = students.filter((s) => {
       if (courseFilter !== "all" && s.categoryId !== courseFilter) return false;
       if (!q) return true;
-      return (
+      const toggleSort = (key: typeof sortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  };
+
+  const SortIcon = ({ col }: { col: typeof sortKey }) => {
+    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
+    return sortDir === "asc"
+      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
+      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
+  };
+
+  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
+
+  return (
         s.studentId.toLowerCase().includes(q) ||
         s.name.toLowerCase().includes(q) ||
         s.contactNumber.toLowerCase().includes(q)
       );
     });
-  }, [students, search, courseFilter]);
+
+    const dir = sortDir === "asc" ? 1 : -1;
+    list.sort((a, b) => {
+      if (sortKey === "name") return dir * a.name.localeCompare(b.name);
+      if (sortKey === "studentId") return dir * a.studentId.localeCompare(b.studentId);
+      if (sortKey === "categoryId") return dir * a.categoryId.localeCompare(b.categoryId);
+      if (sortKey === "result") {
+        const rank = (s: AdminStudent) =>
+          s.result?.status === "submitted" ? (s.result.percentage ?? 0) :
+          s.result?.status === "in_progress" ? -1 : -2;
+        return dir * (rank(a) - rank(b));
+      }
+      return 0;
+    });
+    return list;
+  }, [students, search, courseFilter, sortKey, sortDir]);
 
   const openAdd = () => {
     setError(null);
@@ -145,7 +181,21 @@ export function StudentsTab({
 
   const renderResult = (s: AdminStudent) => {
     if (s.result?.status === "submitted") {
-      return (
+      const toggleSort = (key: typeof sortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  };
+
+  const SortIcon = ({ col }: { col: typeof sortKey }) => {
+    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
+    return sortDir === "asc"
+      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
+      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
+  };
+
+  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
+
+  return (
         <div className="space-y-0.5">
           <div className="font-mono font-semibold text-foreground">
             {s.result.percentage}% · {s.result.gradeLabel}
@@ -158,7 +208,21 @@ export function StudentsTab({
       );
     }
     if (s.result?.status === "in_progress") {
-      return (
+      const toggleSort = (key: typeof sortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  };
+
+  const SortIcon = ({ col }: { col: typeof sortKey }) => {
+    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
+    return sortDir === "asc"
+      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
+      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
+  };
+
+  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
+
+  return (
         <span className="font-mono text-amber-400">
           In Progress ({s.result.attemptedCount}/{s.result.totalQuestions})
         </span>
@@ -210,6 +274,20 @@ export function StudentsTab({
     </div>
   );
 
+  const toggleSort = (key: typeof sortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  };
+
+  const SortIcon = ({ col }: { col: typeof sortKey }) => {
+    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
+    return sortDir === "asc"
+      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
+      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
+  };
+
+  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -218,7 +296,7 @@ export function StudentsTab({
             Students
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage student IDs (<span className="font-mono">122026XXXX</span>),
+            Manage student IDs (<span className="font-mono">202612XXXX</span>),
             default passwords (<span className="font-mono">exam@123</span>),
             courses, and results.
           </p>
@@ -308,10 +386,22 @@ export function StudentsTab({
               <table className="hidden w-full table-auto text-left text-sm md:table">
                 <thead>
                   <tr className="border-b border-border/70 text-xs text-muted-foreground">
-                    <th className="pb-3 pr-3 font-medium">Student</th>
+                    <th className="pb-3 pr-3 font-medium">
+                      <button type="button" onClick={() => toggleSort("name")} className={thBtn}>
+                        Student <SortIcon col="name" />
+                      </button>
+                    </th>
                     <th className="pb-3 pr-3 font-medium">Contact / DOB</th>
-                    <th className="pb-3 pr-3 font-medium">Course</th>
-                    <th className="pb-3 pr-3 font-medium">Result</th>
+                    <th className="pb-3 pr-3 font-medium">
+                      <button type="button" onClick={() => toggleSort("categoryId")} className={thBtn}>
+                        Course <SortIcon col="categoryId" />
+                      </button>
+                    </th>
+                    <th className="pb-3 pr-3 font-medium">
+                      <button type="button" onClick={() => toggleSort("result")} className={thBtn}>
+                        Result <SortIcon col="result" />
+                      </button>
+                    </th>
                     <th className="pb-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
