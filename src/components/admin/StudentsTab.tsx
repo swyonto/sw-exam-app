@@ -24,7 +24,7 @@ interface StudentsTabProps {
 }
 
 function suggestNextStudentId(students: AdminStudent[]): string {
-  const prefix = "122026";
+  const prefix = "202612";
   let maxSuffix = 0;
   for (const s of students) {
     if (s.studentId.startsWith(prefix) && /^\d{10}$/.test(s.studentId)) {

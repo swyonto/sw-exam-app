@@ -16,25 +16,30 @@
     }
   },
   "students": [
-    {
-      "studentId": "NIIT-G01",
-      "password": "1234",
-      "name": "Rahul Sharma",
-      "categoryId": "graphic"
-    },
-    {
-      "studentId": "NIIT-C01",
-      "password": "1234",
-      "name": "Priya Verma",
-      "categoryId": "coding"
-    },
-    {
-      "studentId": "ADMIN",
-      "password": "admin123",
-      "name": "Admin (Trial Mode)",
-      "categoryId": "graphic",
-      "isTrial": true
-    }
+    { "studentId": "2026120001", "password": "exam@123", "name": "Aayushi",     "contactNumber": "8860428598", "categoryId": "coding" },
+    { "studentId": "2026120002", "password": "exam@123", "name": "Kashish",     "contactNumber": "9718458848", "categoryId": "coding" },
+    { "studentId": "2026120003", "password": "exam@123", "name": "Karishna",    "contactNumber": "9599413035", "categoryId": "coding" },
+    { "studentId": "2026120004", "password": "exam@123", "name": "Kirti",       "contactNumber": "7011834009", "categoryId": "coding" },
+    { "studentId": "2026120005", "password": "exam@123", "name": "Kulsum",      "contactNumber": "8882324297", "categoryId": "coding" },
+    { "studentId": "2026120006", "password": "exam@123", "name": "Manvi",       "contactNumber": "8796420582", "categoryId": "coding" },
+    { "studentId": "2026120007", "password": "exam@123", "name": "Nancy",       "contactNumber": "7827482503", "categoryId": "coding" },
+    { "studentId": "2026120008", "password": "exam@123", "name": "Nandini",     "contactNumber": "7838082398", "categoryId": "coding" },
+    { "studentId": "2026120009", "password": "exam@123", "name": "Rishika",     "contactNumber": "9625515995", "categoryId": "coding" },
+    { "studentId": "2026120010", "password": "exam@123", "name": "Shiv",        "contactNumber": "8285482816", "categoryId": "coding" },
+    { "studentId": "2026120011", "password": "exam@123", "name": "Shivangi",    "contactNumber": "8527608896", "categoryId": "coding" },
+    { "studentId": "2026120012", "password": "exam@123", "name": "Vishal",      "contactNumber": "9919919668", "categoryId": "coding" },
+    { "studentId": "2026120013", "password": "exam@123", "name": "Akansha",     "contactNumber": "9953796231", "categoryId": "graphic" },
+    { "studentId": "2026120014", "password": "exam@123", "name": "Anushi",      "contactNumber": "7379733257", "categoryId": "graphic" },
+    { "studentId": "2026120015", "password": "exam@123", "name": "Bed Prakash", "contactNumber": "9717799050", "categoryId": "graphic" },
+    { "studentId": "2026120016", "password": "exam@123", "name": "Kartik",      "contactNumber": "9818474382", "categoryId": "graphic" },
+    { "studentId": "2026120017", "password": "exam@123", "name": "Lagina",      "contactNumber": "9599841568", "categoryId": "graphic" },
+    { "studentId": "2026120018", "password": "exam@123", "name": "Md. Salman",  "contactNumber": "9667617652", "categoryId": "graphic" },
+    { "studentId": "2026120019", "password": "exam@123", "name": "Muekan",      "contactNumber": "9870384957", "categoryId": "graphic" },
+    { "studentId": "2026120020", "password": "exam@123", "name": "Payal Rai",   "contactNumber": "9958875816", "categoryId": "graphic" },
+    { "studentId": "2026120021", "password": "exam@123", "name": "Pranjal",     "contactNumber": "8800132257", "categoryId": "graphic" },
+    { "studentId": "2026120022", "password": "exam@123", "name": "Ravi Kumar",  "contactNumber": "9891528589", "categoryId": "graphic" },
+    { "studentId": "2026120023", "password": "exam@123", "name": "Shabana",     "contactNumber": "8800379279", "categoryId": "graphic" },
+    { "studentId": "2026120024", "password": "exam@123", "name": "Uzefa",       "contactNumber": "8130589463", "categoryId": "graphic" }
   ],
   "questions": {
     "graphic": [
