@@ -38,6 +38,9 @@ function suggestNextStudentId(students: AdminStudent[]): string {
   return `${prefix}${String(maxSuffix + 1).padStart(4, "0")}`;
 }
 
+type SortKey = "name" | "studentId" | "categoryId" | "result";
+type SortDir = "asc" | "desc";
+
 export function StudentsTab({
   students,
   categories,
@@ -45,14 +48,10 @@ export function StudentsTab({
 }: StudentsTabProps) {
   const [search, setSearch] = React.useState("");
   const [courseFilter, setCourseFilter] = React.useState<"all" | CategoryId>("all");
-  type SortKey = "name" | "studentId" | "categoryId" | "result";
-  type SortDir = "asc" | "desc";
   const [sortKey, setSortKey] = React.useState<SortKey>("name");
   const [sortDir, setSortDir] = React.useState<SortDir>("asc");
   const [modalMode, setModalMode] = React.useState<"add" | "edit" | null>(null);
-  const [editingStudent, setEditingStudent] = React.useState<AdminStudent | null>(
-    null
-  );
+  const [editingStudent, setEditingStudent] = React.useState<AdminStudent | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -71,21 +70,7 @@ export function StudentsTab({
     const list = students.filter((s) => {
       if (courseFilter !== "all" && s.categoryId !== courseFilter) return false;
       if (!q) return true;
-      const toggleSort = (key: typeof sortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortKey(key); setSortDir("asc"); }
-  };
-
-  const SortIcon = ({ col }: { col: typeof sortKey }) => {
-    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
-    return sortDir === "asc"
-      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
-      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
-  };
-
-  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
-
-  return (
+      return (
         s.studentId.toLowerCase().includes(q) ||
         s.name.toLowerCase().includes(q) ||
         s.contactNumber.toLowerCase().includes(q)
@@ -107,6 +92,21 @@ export function StudentsTab({
     });
     return list;
   }, [students, search, courseFilter, sortKey, sortDir]);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(key); setSortDir("asc"); }
+  };
+
+  const SortIcon = ({ col }: { col: SortKey }) => {
+    if (sortKey !== col)
+      return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
+    return sortDir === "asc"
+      ? <ChevronUp className="h-3 w-3 text-blue-400" />
+      : <ChevronDown className="h-3 w-3 text-blue-400" />;
+  };
+
+  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
 
   const openAdd = () => {
     setError(null);
@@ -181,21 +181,7 @@ export function StudentsTab({
 
   const renderResult = (s: AdminStudent) => {
     if (s.result?.status === "submitted") {
-      const toggleSort = (key: typeof sortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortKey(key); setSortDir("asc"); }
-  };
-
-  const SortIcon = ({ col }: { col: typeof sortKey }) => {
-    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
-    return sortDir === "asc"
-      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
-      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
-  };
-
-  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
-
-  return (
+      return (
         <div className="space-y-0.5">
           <div className="font-mono font-semibold text-foreground">
             {s.result.percentage}% · {s.result.gradeLabel}
@@ -208,21 +194,7 @@ export function StudentsTab({
       );
     }
     if (s.result?.status === "in_progress") {
-      const toggleSort = (key: typeof sortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortKey(key); setSortDir("asc"); }
-  };
-
-  const SortIcon = ({ col }: { col: typeof sortKey }) => {
-    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
-    return sortDir === "asc"
-      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
-      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
-  };
-
-  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
-
-  return (
+      return (
         <span className="font-mono text-amber-400">
           In Progress ({s.result.attemptedCount}/{s.result.totalQuestions})
         </span>
@@ -273,20 +245,6 @@ export function StudentsTab({
       </Button>
     </div>
   );
-
-  const toggleSort = (key: typeof sortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortKey(key); setSortDir("asc"); }
-  };
-
-  const SortIcon = ({ col }: { col: typeof sortKey }) => {
-    if (sortKey !== col) return <ChevronsUpDown className="h-3 w-3 opacity-30 transition-opacity group-hover:opacity-70" />;
-    return sortDir === "asc"
-      ? <ChevronUp className="h-3 w-3 text-blue-400 transition-transform" />
-      : <ChevronDown className="h-3 w-3 text-blue-400 transition-transform" />;
-  };
-
-  const thBtn = "group inline-flex cursor-pointer select-none items-center gap-1 font-medium transition-colors hover:text-foreground";
 
   return (
     <div className="space-y-5">
@@ -352,7 +310,7 @@ export function StudentsTab({
             </p>
           ) : (
             <>
-              {/* Mobile stacked list (no horizontal scroll) */}
+              {/* Mobile stacked list */}
               <div className="divide-y divide-border/50 md:hidden">
                 {filtered.map((s) => (
                   <div key={s.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
@@ -382,22 +340,22 @@ export function StudentsTab({
                 ))}
               </div>
 
-              {/* Desktop compact 5-column table (fits container cleanly with no x-scroll) */}
+              {/* Desktop table */}
               <table className="hidden w-full table-auto text-left text-sm md:table">
                 <thead>
                   <tr className="border-b border-border/70 text-xs text-muted-foreground">
-                    <th className="pb-3 pr-3 font-medium">
+                    <th className="pb-3 pr-3">
                       <button type="button" onClick={() => toggleSort("name")} className={thBtn}>
                         Student <SortIcon col="name" />
                       </button>
                     </th>
                     <th className="pb-3 pr-3 font-medium">Contact / DOB</th>
-                    <th className="pb-3 pr-3 font-medium">
+                    <th className="pb-3 pr-3">
                       <button type="button" onClick={() => toggleSort("categoryId")} className={thBtn}>
                         Course <SortIcon col="categoryId" />
                       </button>
                     </th>
-                    <th className="pb-3 pr-3 font-medium">
+                    <th className="pb-3 pr-3">
                       <button type="button" onClick={() => toggleSort("result")} className={thBtn}>
                         Result <SortIcon col="result" />
                       </button>
@@ -469,7 +427,7 @@ export function StudentsTab({
                       id="stu-id"
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
-                      placeholder="1220260001"
+                      placeholder="2026120001"
                       className="font-mono"
                       required
                     />
@@ -580,4 +538,3 @@ export function StudentsTab({
     </div>
   );
 }
-
