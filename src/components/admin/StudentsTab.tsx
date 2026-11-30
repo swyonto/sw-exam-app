@@ -329,9 +329,7 @@ export function StudentsTab({
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="font-mono text-muted-foreground">
-                        <span>{s.contactNumber || "—"}</span>
-                        <span className="mx-1.5">·</span>
-                        <span>DOB: {s.dob || "—"}</span>
+                        {s.contactNumber || "—"}
                       </div>
                       <div>{renderResult(s)}</div>
                     </div>
@@ -349,7 +347,7 @@ export function StudentsTab({
                         Student <SortIcon col="name" />
                       </button>
                     </th>
-                    <th className="pb-3 pr-3 font-medium">Contact / DOB</th>
+                    <th className="pb-3 pr-3 font-medium">Contact</th>
                     <th className="pb-3 pr-3">
                       <button type="button" onClick={() => toggleSort("categoryId")} className={thBtn}>
                         Course <SortIcon col="categoryId" />
@@ -375,8 +373,7 @@ export function StudentsTab({
                         </div>
                       </td>
                       <td className="py-3 pr-3 font-mono text-xs text-muted-foreground">
-                        <div>{s.contactNumber || "—"}</div>
-                        <div className="text-[11px]">DOB: {s.dob || "—"}</div>
+                        {s.contactNumber || "—"}
                       </td>
                       <td className="py-3 pr-3">
                         <span className="inline-block whitespace-nowrap rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-xs text-blue-400">
