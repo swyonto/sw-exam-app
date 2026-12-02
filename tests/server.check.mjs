@@ -67,23 +67,44 @@ try {
   // 2. Wrong password rejected
   const badLogin = await apiReq("/api/auth/login", {
     method: "POST",
-    body: { studentId: "NIIT-G01", password: "wrong" },
+    body: { studentId: "2026120013", password: "wrong" },
   });
   assert.equal(badLogin.status, 401);
 
-  // 3. Student login sets HttpOnly persistent JWT cookie & omits passwordHash
+  // 3. Graphic student login sets HttpOnly persistent JWT cookie & omits passwordHash
   const loginRes = await apiReq("/api/auth/login", {
     method: "POST",
-    body: { studentId: "NIIT-G01", password: "1234" },
+    body: { studentId: "2026120013", password: "exam@123" },
   });
   assert.equal(loginRes.status, 200);
-  assert.equal(loginRes.json.user.studentId, "NIIT-G01");
+  assert.equal(loginRes.json.user.studentId, "2026120013");
+  assert.equal(loginRes.json.user.categoryId, "graphic");
+  assert.equal(loginRes.json.user.questionCount, 25);
+  assert.equal(loginRes.json.user.durationMinutes, 30);
   assert.equal(loginRes.json.user.passwordHash, undefined);
   assert.ok(loginRes.setCookie.includes("HttpOnly"));
   assert.ok(loginRes.setCookie.includes("Max-Age="));
   const studentCookie = loginRes.setCookie.split(";")[0];
   const jwtValue = studentCookie.split("=")[1];
   assert.equal(jwtValue.split(".").length, 3, "Session cookie must be a 3-part HS256 JWT");
+
+  // 3a. Coding student login gets 50 questions & 30 minutes
+  const codingLogin = await apiReq("/api/auth/login", {
+    method: "POST",
+    body: { studentId: "2026120001", password: "exam@123" },
+  });
+  assert.equal(codingLogin.status, 200);
+  assert.equal(codingLogin.json.user.categoryId, "coding");
+  assert.equal(codingLogin.json.user.questionCount, 50);
+  assert.equal(codingLogin.json.user.durationMinutes, 30);
+  const codingCookie = codingLogin.setCookie.split(";")[0];
+  const codingStart = await apiReq("/api/exam/start", {
+    method: "POST",
+    cookie: codingCookie,
+  });
+  assert.equal(codingStart.status, 200);
+  assert.equal(codingStart.json.questions.length, 50);
+  assert.equal(codingStart.json.remainingSeconds, 1800);
 
   // 3b. Exam info endpoint returns pre-exam profile & status
   const infoRes = await apiReq("/api/exam/info", { cookie: studentCookie });
@@ -109,6 +130,7 @@ try {
   });
   assert.equal(startRes.status, 200);
   assert.equal(startRes.json.questions.length, 25);
+  assert.equal(startRes.json.remainingSeconds, 1800);
   for (const q of startRes.json.questions) {
     assert.equal(
       "correctOption" in q,
@@ -166,17 +188,20 @@ try {
   assert.equal(restartBlocked.status, 409);
   assert.ok(restartBlocked.json.lockedResult);
 
-  // 11. Admin login + unlock student reattempt
+  // 11. Admin login (course = coding) + unlock student reattempt
   const adminLogin = await apiReq("/api/auth/login", {
     method: "POST",
     body: { studentId: "ADMIN", password: "admin123" },
   });
   assert.equal(adminLogin.status, 200);
+  assert.equal(adminLogin.json.user.categoryId, "coding");
+  assert.equal(adminLogin.json.user.questionCount, 50);
+  assert.equal(adminLogin.json.user.durationMinutes, 30);
   const adminCookie = adminLogin.setCookie.split(";")[0];
 
   const overview = await apiReq("/api/admin/overview", { cookie: adminCookie });
   assert.equal(overview.status, 200);
-  const g01 = overview.json.students.find((s) => s.studentId === "NIIT-G01");
+  const g01 = overview.json.students.find((s) => s.studentId === "2026120013");
   assert.ok(g01);
   assert.ok(g01.result && g01.result.status === "submitted");
   assert.equal(g01.result.totalQuestions, 25);
@@ -197,7 +222,7 @@ try {
   assert.equal(reattemptStart.status, 200);
   assert.equal(reattemptStart.json.questions.length, 25);
 
-  // 13. Admin category update, student create/delete (122026XXXX + contact + dob), question CRUD & health check
+  // 13. Admin category update, student create/delete (202612XXXX + contact + dob), question CRUD & health check
   const catPatch = await apiReq("/api/admin/categories/graphic", {
     method: "PATCH",
     cookie: adminCookie,
@@ -210,7 +235,7 @@ try {
     method: "POST",
     cookie: adminCookie,
     body: {
-      studentId: "1220260001",
+      studentId: "2026129999",
       password: "exam@123",
       name: "Test User",
       contactNumber: "9876543210",
@@ -285,7 +310,7 @@ try {
   });
   assert.equal(invalidQ.status, 400);
 
-  // 15. Server-side exam expiry blocks late /progress and ignores late /submit payload
+  // 15. Server-side exam expiry blocks late /progress, ignores late /submit payload, and grades attempted-only on autoSubmit
   const g01Active = await store.getActiveAttemptForUser(g01.id);
   g01Active.startedAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const lateProg = await apiReq("/api/exam/progress", {
@@ -302,23 +327,47 @@ try {
   });
   assert.equal(lateSubmit.status, 200);
   assert.deepEqual(lateSubmit.json.result.answers, {});
+  assert.equal(lateSubmit.json.result.incorrectCount, 0);
+  assert.equal(lateSubmit.json.result.percentage, 0);
+
+  // 15b. Coding student partial autoSubmit at deadline grades only attempted questions
+  const codingUser = overview.json.students.find((s) => s.studentId === "2026120001");
+  const codingActive = await store.getActiveAttemptForUser(codingUser.id);
+  codingActive.startedAt = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+  const codingAutoSubmit = await apiReq("/api/exam/submit", {
+    method: "POST",
+    cookie: codingCookie,
+    body: {
+      answers: {
+        [codingStart.json.questions[0].id]: "A",
+        [codingStart.json.questions[1].id]: "B",
+      },
+      autoSubmit: true,
+    },
+  });
+  assert.equal(codingAutoSubmit.status, 200);
+  assert.equal(codingAutoSubmit.json.result.attemptedCount, 2);
+  assert.equal(
+    codingAutoSubmit.json.result.correctCount + codingAutoSubmit.json.result.incorrectCount,
+    2
+  );
 
   // 16. Lab-safe per-account rate limit blocks one account without blocking others on same IP
   for (let i = 0; i < 10; i++) {
     await apiReq("/api/auth/login", {
       method: "POST",
-      body: { studentId: "NIIT-G02", password: "wrong" },
+      body: { studentId: "2026120002", password: "wrong" },
     });
   }
   const lockedAccount = await apiReq("/api/auth/login", {
     method: "POST",
-    body: { studentId: "NIIT-G02", password: "wrong" },
+    body: { studentId: "2026120002", password: "wrong" },
   });
   assert.equal(lockedAccount.status, 429);
 
   const otherStudent = await apiReq("/api/auth/login", {
     method: "POST",
-    body: { studentId: "NIIT-G01", password: "1234" },
+    body: { studentId: "2026120013", password: "exam@123" },
   });
   assert.equal(otherStudent.status, 200);
 
