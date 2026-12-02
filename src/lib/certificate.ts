@@ -1,6 +1,28 @@
 import { jsPDF } from "jspdf";
 import type { ExamResult } from "@/types/exam";
 
+function renderScriptSignature(text: string): string | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 480;
+  canvas.height = 140;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2 + 6);
+  ctx.rotate(-0.045);
+  ctx.font =
+    'italic 66px "Brush Script MT", "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive';
+  ctx.fillStyle = "#e2e8f0";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+  return canvas.toDataURL("image/png");
+}
+
 /**
  * Generates and downloads a dark glassmorphic landscape A4 PDF certificate
  * matching the Exam Portal design (qualitative grade only, no percentage).
@@ -148,6 +170,16 @@ export function downloadCertificatePdf(result: ExamResult): void {
       year: "numeric",
     }
   );
+
+  const sigPng = renderScriptSignature("Tarun Sharma");
+  if (sigPng) {
+    doc.addImage(sigPng, "PNG", W - 78, 162, 50, 14.5);
+  } else {
+    doc.setFont("times", "bolditalic");
+    doc.setFontSize(15);
+    doc.setTextColor(226, 232, 240);
+    doc.text("Tarun Sharma", W - 53, 174, { align: "center" });
+  }
 
   doc.setDrawColor(51, 65, 85);
   doc.setLineWidth(0.4);
