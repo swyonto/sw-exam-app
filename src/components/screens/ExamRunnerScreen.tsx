@@ -27,7 +27,7 @@ interface ExamRunnerScreenProps {
 }
 
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
-const AUTO_ADVANCE_MS = 1500;
+const AUTO_ADVANCE_MS = 850;
 
 export function ExamRunnerScreen({
   courseName,
@@ -151,10 +151,10 @@ export function ExamRunnerScreen({
       <AnimatePresence mode="wait">
         <motion.div
           key={currentQuestion.id}
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="grid flex-1 items-start gap-6 lg:grid-cols-12"
         >
           <Card className="rounded-2xl shadow-xl lg:col-span-7">
@@ -226,7 +226,7 @@ export function ExamRunnerScreen({
               );
             })}
 
-            {/* Bar-only 1.5s progress indicator */}
+            {/* Bar-only ~0.85s progress indicator */}
             <AnimatePresence>
               {autoAdvancePending && !isLastQuestion && (
                 <motion.div
@@ -239,7 +239,7 @@ export function ExamRunnerScreen({
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: 1.5, ease: "linear" }}
+                    transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: "linear" }}
                     className="h-full w-full origin-left rounded-full bg-blue-500"
                   />
                 </motion.div>

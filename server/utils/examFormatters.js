@@ -52,12 +52,19 @@ export function sanitizeMarkedIds(rawMarked, allowedIds) {
 
 export function formatExamResult(attempt, user, category, orderedQuestions) {
   const { elapsedSeconds } = computeAttemptTiming(attempt, category);
+  const answers = attempt.answers || {};
+  const attemptedCount = orderedQuestions.reduce(
+    (acc, q) => (answers[q.id] ? acc + 1 : acc),
+    0
+  );
+  const incorrectCount = Math.max(0, attemptedCount - attempt.correctCount);
   return {
     student: formatStudentSession(user, category),
     questions: orderedQuestions,
-    answers: attempt.answers,
+    answers,
     correctCount: attempt.correctCount,
-    incorrectCount: attempt.totalQuestions - attempt.correctCount,
+    incorrectCount,
+    attemptedCount,
     totalQuestions: attempt.totalQuestions,
     percentage: attempt.percentage,
     gradeLabel: attempt.gradeLabel,

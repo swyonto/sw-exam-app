@@ -20,21 +20,26 @@ export function getGradeLabel(percentage) {
 
 export function gradeExam(questions, answers) {
   let correctCount = 0;
+  let attemptedCount = 0;
   for (const q of questions) {
-    if (answers[q.id] === q.correctOption) {
-      correctCount++;
+    if (answers[q.id]) {
+      attemptedCount++;
+      if (answers[q.id] === q.correctOption) {
+        correctCount++;
+      }
     }
   }
   const totalQuestions = questions.length;
-  const incorrectCount = totalQuestions - correctCount;
+  const incorrectCount = attemptedCount - correctCount;
   const percentage =
-    totalQuestions === 0
+    attemptedCount === 0
       ? 0
-      : Math.round((correctCount / totalQuestions) * 100);
+      : Math.round((correctCount / attemptedCount) * 100);
 
   return {
     correctCount,
     incorrectCount,
+    attemptedCount,
     totalQuestions,
     percentage,
     gradeLabel: getGradeLabel(percentage),

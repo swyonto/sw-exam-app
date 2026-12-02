@@ -160,7 +160,9 @@ export function ResultScreen({
   const firstWrongIndex = React.useMemo(
     () =>
       result.questions.findIndex(
-        (q) => result.answers[q.id] !== q.correctOption
+        (q) =>
+          Boolean(result.answers[q.id]) &&
+          result.answers[q.id] !== q.correctOption
       ),
     [result]
   );
@@ -171,7 +173,9 @@ export function ResultScreen({
 
   const inspectedQuestion = result.questions[selectedIndex];
   const studentAnswer = result.answers[inspectedQuestion.id];
-  const isInspectedCorrect = studentAnswer === inspectedQuestion.correctOption;
+  const isInspectedAttempted = Boolean(studentAnswer);
+  const isInspectedCorrect =
+    isInspectedAttempted && studentAnswer === inspectedQuestion.correctOption;
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 pb-12 sm:px-6">
@@ -335,7 +339,9 @@ export function ResultScreen({
           <CardContent className="pt-4">
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-5">
               {result.questions.map((q, idx) => {
-                const isCorrect = result.answers[q.id] === q.correctOption;
+                const attempted = Boolean(result.answers[q.id]);
+                const isCorrect =
+                  attempted && result.answers[q.id] === q.correctOption;
                 const isSelected = idx === selectedIndex;
                 return (
                   <motion.button
@@ -346,9 +352,11 @@ export function ResultScreen({
                     onClick={() => setSelectedIndex(idx)}
                     className={cn(
                       "flex h-10 items-center justify-center rounded-lg border font-mono text-xs font-semibold transition-colors cursor-pointer",
-                      isCorrect
-                        ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
-                        : "border-destructive/40 bg-destructive/12 text-destructive hover:bg-destructive/20",
+                      !attempted
+                        ? "border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary/70"
+                        : isCorrect
+                          ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+                          : "border-destructive/40 bg-destructive/12 text-destructive hover:bg-destructive/20",
                       isSelected &&
                         "ring-2 ring-blue-500 ring-offset-2 ring-offset-background"
                     )}
@@ -367,7 +375,11 @@ export function ResultScreen({
               <span className="rounded-md border border-blue-500/35 bg-blue-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-blue-500">
                 Question {selectedIndex + 1} of {result.totalQuestions}
               </span>
-              {isInspectedCorrect ? (
+              {!isInspectedAttempted ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-3 py-0.5 text-xs font-medium text-muted-foreground">
+                  Not Attempted
+                </span>
+              ) : isInspectedCorrect ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-0.5 text-xs font-medium text-emerald-500 dark:text-emerald-400">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Correct

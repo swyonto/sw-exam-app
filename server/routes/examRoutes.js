@@ -158,18 +158,25 @@ export function createExamRouter({ store, requireAuth }) {
       }
 
       const category = await store.getCategoryById(attempt.categoryId);
-      const expired =
+      const pastGrace =
         user.role !== "admin" &&
         category &&
         isAttemptExpired(attempt, category, SUBMIT_GRACE_MS);
+      const pastDeadline =
+        Boolean(category && isAttemptExpired(attempt, category, 0));
+      const isAutoTimeout =
+        Boolean(req.body?.autoSubmit) &&
+        (user.role === "admin" ||
+          Boolean(category && isAttemptExpired(attempt, category, -3000)));
+      const allowPartial = pastDeadline || isAutoTimeout;
 
-      // After server deadline, ignore late payload modifications and grade saved answers only.
+      // After server grace window, ignore late payload modifications and grade saved answers only.
       const finalAnswers = sanitizeAnswers(
-        expired ? attempt.answers : (req.body?.answers ?? attempt.answers),
+        pastGrace ? attempt.answers : (req.body?.answers ?? attempt.answers),
         attempt.questionOrder
       );
 
-      if (!expired && Object.keys(finalAnswers).length < attempt.totalQuestions) {
+      if (!allowPartial && Object.keys(finalAnswers).length < attempt.totalQuestions) {
         return res.status(400).json({
           error: `Attempt all ${attempt.totalQuestions} questions before submitting.`,
         });

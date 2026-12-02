@@ -80,10 +80,10 @@ export const api = {
     });
   },
 
-  submitExam(answers: Record<string, OptionKey>) {
+  submitExam(answers: Record<string, OptionKey>, autoSubmit = false) {
     return requestJson<{ result: ExamResult }>("/api/exam/submit", {
       method: "POST",
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify({ answers, autoSubmit }),
     });
   },
 

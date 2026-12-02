@@ -61,6 +61,10 @@ export function App() {
   const answersRef = React.useRef<Record<string, OptionKey>>({});
   const markedIdsRef = React.useRef<string[]>([]);
   const progressTimerRef = React.useRef<number | null>(null);
+  const deadlineMsRef = React.useRef<number>(0);
+  const elapsedOffsetRef = React.useRef<number>(0);
+  const examEnteredAtRef = React.useRef<number>(0);
+  const autoSubmittedRef = React.useRef<boolean>(false);
 
   // Apply .dark class on <html> and persist theme in localStorage
   React.useEffect(() => {
@@ -128,6 +132,11 @@ export function App() {
           setMarkedIds(res.activeAttempt.markedIds);
           setRemainingSeconds(res.activeAttempt.remainingSeconds);
           setElapsedSeconds(res.activeAttempt.elapsedSeconds);
+          deadlineMsRef.current =
+            Date.now() + res.activeAttempt.remainingSeconds * 1000;
+          elapsedOffsetRef.current = res.activeAttempt.elapsedSeconds;
+          examEnteredAtRef.current = Date.now();
+          autoSubmittedRef.current = false;
           setCurrentIndex(0);
           setStep("exam");
         } else {
@@ -146,13 +155,28 @@ export function App() {
     };
   }, []);
 
-  // Countdown timer during active exam — stops at 00:00 (NO auto-submit)
+  // Countdown timer during active exam — auto-submits when 00:00 is reached
   React.useEffect(() => {
     if (step !== "exam") return;
-    const intervalId = window.setInterval(() => {
-      setRemainingSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
+    const tick = () => {
+      const now = Date.now();
+      const rem = Math.max(
+        0,
+        Math.ceil((deadlineMsRef.current - now) / 1000)
+      );
+      const elapsed =
+        elapsedOffsetRef.current +
+        Math.max(0, Math.floor((now - examEnteredAtRef.current) / 1000));
+      setRemainingSeconds(rem);
+      setElapsedSeconds(elapsed);
+
+      if (rem === 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        void handleSubmitExam(true);
+      }
+    };
+    tick();
+    const intervalId = window.setInterval(tick, 500);
     return () => window.clearInterval(intervalId);
   }, [step]);
 
@@ -245,6 +269,10 @@ export function App() {
       setMarkedIds(data.markedIds);
       setRemainingSeconds(data.remainingSeconds);
       setElapsedSeconds(data.elapsedSeconds);
+      deadlineMsRef.current = Date.now() + data.remainingSeconds * 1000;
+      elapsedOffsetRef.current = data.elapsedSeconds;
+      examEnteredAtRef.current = Date.now();
+      autoSubmittedRef.current = false;
       setActiveResult(null);
       setStep("exam");
     } catch (err) {
@@ -273,14 +301,15 @@ export function App() {
     scheduleProgressSave(answersRef.current, next);
   };
 
-  const handleSubmitExam = async () => {
+  const handleSubmitExam = async (autoSubmit = false) => {
     if (!student) return;
     clearPendingProgressSave();
     try {
-      const { result } = await api.submitExam(answersRef.current);
+      const { result } = await api.submitExam(answersRef.current, autoSubmit);
       setActiveResult(result);
       setStep("result");
     } catch (err) {
+      if (autoSubmit) autoSubmittedRef.current = false;
       console.error("Failed to submit exam:", err);
     }
   };

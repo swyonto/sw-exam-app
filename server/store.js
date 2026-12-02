@@ -348,9 +348,10 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
       totalQuestions,
       isTrial,
     }) {
+      const startedAt = new Date().toISOString();
       const res = await pool.query(
-        `INSERT INTO results (user_id, category_id, question_order, total_questions, is_trial, status)
-         VALUES ($1, $2, $3::jsonb, $4, $5, 'in_progress')
+        `INSERT INTO results (user_id, category_id, question_order, total_questions, is_trial, status, started_at)
+         VALUES ($1, $2, $3::jsonb, $4, $5, 'in_progress', $6)
          RETURNING *`,
         [
           userId,
@@ -358,6 +359,7 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
           JSON.stringify(questionOrder),
           totalQuestions,
           Boolean(isTrial),
+          startedAt,
         ]
       );
       return mapResultRow(res.rows[0]);
@@ -402,6 +404,7 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
       percentage,
       gradeLabel,
     }) {
+      const submittedAt = new Date().toISOString();
       const res = await pool.query(
         `UPDATE results
          SET answers = $1::jsonb,
@@ -410,7 +413,7 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
              percentage = $4,
              grade_label = $5,
              status = 'submitted',
-             submitted_at = NOW()
+             submitted_at = $8
          WHERE id = $6 AND user_id = $7 AND status = 'in_progress'
          RETURNING *`,
         [
@@ -421,6 +424,7 @@ async function createPostgresStore({ databaseUrl, adminId, adminPassword }) {
           gradeLabel,
           attemptId,
           userId,
+          submittedAt,
         ]
       );
       return res.rows[0] ? mapResultRow(res.rows[0]) : null;
