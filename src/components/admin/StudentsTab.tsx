@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  Award,
   ChevronDown,
   ChevronUp,
   ChevronsUpDown,
@@ -11,6 +12,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { downloadStudentCertificate } from "@/lib/certificate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -205,6 +207,27 @@ export function StudentsTab({
 
   const renderActions = (s: AdminStudent) => (
     <div className="inline-flex items-center gap-1.5">
+      {s.result?.status === "submitted" && s.result.gradeLabel && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          title="Download Certificate PDF"
+          onClick={() =>
+            downloadStudentCertificate({
+              studentName: s.name,
+              studentId: s.studentId,
+              courseName: categoryMap.get(s.categoryId)?.name || s.categoryId,
+              gradeLabel: s.result!.gradeLabel!,
+              submittedAt: s.result!.submittedAt,
+            })
+          }
+          className="h-8 px-2 text-blue-400 hover:bg-blue-500/15"
+          aria-label={`Download certificate for ${s.name}`}
+        >
+          <Award className="h-3.5 w-3.5" />
+        </Button>
+      )}
       <Button
         type="button"
         size="sm"

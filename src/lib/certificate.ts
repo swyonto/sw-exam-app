@@ -23,11 +23,29 @@ function renderScriptSignature(text: string): string | null {
   return canvas.toDataURL("image/png");
 }
 
+export interface CertificateInput {
+  studentName: string;
+  studentId: string;
+  courseName: string;
+  gradeLabel: string;
+  submittedAt?: string | null;
+}
+
 /**
  * Generates and downloads a dark glassmorphic landscape A4 PDF certificate
  * matching the Exam Portal design (qualitative grade only, no percentage).
  */
 export function downloadCertificatePdf(result: ExamResult): void {
+  downloadStudentCertificate({
+    studentName: result.student.name,
+    studentId: result.student.studentId,
+    courseName: result.student.courseName,
+    gradeLabel: result.gradeLabel,
+    submittedAt: result.submittedAt,
+  });
+}
+
+export function downloadStudentCertificate(input: CertificateInput): void {
   const doc = new jsPDF({
     orientation: "landscape",
     unit: "mm",
@@ -100,7 +118,7 @@ export function downloadCertificatePdf(result: ExamResult): void {
   doc.text("This is to certify that", cx, 67, { align: "center" });
 
   // 7. Student Name (auto-fit font size for long names)
-  const studentName = result.student.name || "Student";
+  const studentName = input.studentName || "Student";
   const nameFontSize =
     studentName.length > 26 ? 21 : studentName.length > 20 ? 24 : 28;
   doc.setFont("helvetica", "bold");
@@ -109,7 +127,7 @@ export function downloadCertificatePdf(result: ExamResult): void {
   doc.text(studentName, cx, 81, { align: "center" });
 
   // 8. Student ID pill
-  const idText = `Student ID: ${result.student.studentId}`;
+  const idText = `Student ID: ${input.studentId}`;
   doc.setFont("courier", "bold");
   doc.setFontSize(10.5);
   const idPillW = Math.max(54, doc.getTextWidth(idText) + 14);
@@ -132,7 +150,7 @@ export function downloadCertificatePdf(result: ExamResult): void {
   );
 
   // 10. Course pill
-  const courseText = result.student.courseName;
+  const courseText = input.courseName;
   const courseFontSize = courseText.length > 44 ? 13 : 15;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(courseFontSize);
@@ -150,7 +168,7 @@ export function downloadCertificatePdf(result: ExamResult): void {
   doc.setTextColor(186, 198, 216);
   doc.text("with overall performance rated as", cx, 139, { align: "center" });
 
-  const gradeText = result.gradeLabel.toUpperCase();
+  const gradeText = input.gradeLabel.toUpperCase();
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   const gradePillW = Math.max(58, doc.getTextWidth(gradeText) + 24);
@@ -162,7 +180,7 @@ export function downloadCertificatePdf(result: ExamResult): void {
   doc.text(gradeText, cx, 153, { align: "center" });
 
   // 12. Footer metadata
-  const dateText = new Date(result.submittedAt || Date.now()).toLocaleDateString(
+  const dateText = new Date(input.submittedAt || Date.now()).toLocaleDateString(
     "en-IN",
     {
       day: "2-digit",
@@ -199,6 +217,6 @@ export function downloadCertificatePdf(result: ExamResult): void {
     align: "center",
   });
 
-  const safeId = result.student.studentId.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const safeId = input.studentId.replace(/[^a-zA-Z0-9_-]/g, "_");
   doc.save(`Certificate_${safeId}.pdf`);
 }

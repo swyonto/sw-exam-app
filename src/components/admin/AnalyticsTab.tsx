@@ -12,6 +12,7 @@ import {
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { downloadStudentCertificate } from "@/lib/certificate";
 import { downloadXlsx } from "@/lib/excelExport";
 import type { AdminOverview, AdminResultRecord, CategoryId } from "@/types/exam";
 import { cn } from "@/lib/utils";
@@ -437,7 +438,8 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
                     <th className="pb-2.5 pr-4 font-medium">Course</th>
                     <th className="pb-2.5 pr-4 font-medium">Correct</th>
                     <th className="pb-2.5 pr-4 font-medium">Score</th>
-                    <th className="pb-2.5 font-medium">Grade</th>
+                    <th className="pb-2.5 pr-4 font-medium">Grade</th>
+                    <th className="pb-2.5 text-right font-medium">Certificate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
@@ -457,7 +459,7 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
                       <td className="py-3 pr-4 font-mono font-semibold">
                         {r.percentage}%
                       </td>
-                      <td className="py-3">
+                      <td className="py-3 pr-4">
                         <span
                           className={cn(
                             "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
@@ -469,6 +471,28 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
                           <CheckCircle2 className="h-3 w-3" />
                           {r.gradeLabel}
                         </span>
+                      </td>
+                      <td className="py-3 text-right">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            downloadStudentCertificate({
+                              studentName: r.studentName,
+                              studentId: r.studentId,
+                              courseName:
+                                categoryMap.get(r.categoryId as CategoryId)?.name ||
+                                r.categoryId,
+                              gradeLabel: r.gradeLabel,
+                              submittedAt: r.submittedAt,
+                            })
+                          }
+                          className="h-8 gap-1.5 text-xs text-blue-400 hover:bg-blue-500/15"
+                        >
+                          <Award className="h-3.5 w-3.5" />
+                          PDF
+                        </Button>
                       </td>
                     </tr>
                   ))}
