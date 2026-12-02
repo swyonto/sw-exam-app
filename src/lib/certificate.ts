@@ -273,61 +273,102 @@ function renderCertificateCanvas(input: CertificateInput): string | null {
   // 5. Top-right Gold Award Seal
   drawAwardSeal(ctx, W - 340, 325);
 
-  // 6. Header: CERTIFICATE OF ACHIEVEMENT
+  // 6. Top Organization Header: NIIT FOUNDATION
   ctx.fillStyle = "#0b2256";
-  ctx.font = 'bold 92px "Georgia", "Times New Roman", serif';
+  ctx.font = 'bold 28px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("CERTIFICATE", cx, 320);
+  ctx.fillText("NIIT FOUNDATION", cx, 240);
 
-  ctx.font = '600 36px "Georgia", "Times New Roman", serif';
-  ctx.fillText("O F   A C H I E V E M E N T", cx, 380);
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - 260, 231);
+  ctx.lineTo(cx - 155, 231);
+  ctx.moveTo(cx + 155, 231);
+  ctx.lineTo(cx + 260, 231);
+  ctx.stroke();
 
-  // 7. Gold ribbon banner
+  // 7. Header: CERTIFICATE OF ACHIEVEMENT
+  ctx.fillStyle = "#0b2256";
+  ctx.font = 'bold 90px "Georgia", "Times New Roman", serif';
+  ctx.fillText("CERTIFICATE", cx, 326);
+
+  ctx.font = '600 34px "Georgia", "Times New Roman", serif';
+  ctx.fillText("O F   A C H I E V E M E N T", cx, 378);
+
+  // 8. Gold ribbon banner
   drawGoldRibbonBanner(
     ctx,
     cx,
-    438,
+    420,
     780,
-    48,
+    46,
     "THIS CERTIFICATE IS PROUDLY PRESENTED TO"
   );
 
-  // 8. Student Name in script font
+  // 9. Student Name in script font
   const name = input.studentName || "Student";
-  const nameSize = name.length > 26 ? 78 : name.length > 18 ? 94 : 112;
+  const nameSize = name.length > 26 ? 76 : name.length > 18 ? 92 : 108;
   ctx.fillStyle = "#0b3b8c";
   ctx.font = `italic ${nameSize}px ${SCRIPT_FONT}`;
   ctx.textAlign = "center";
-  ctx.fillText(name, cx, 632);
+  ctx.fillText(name, cx, 580);
 
   // Underline below name
   ctx.strokeStyle = "#1e3a8a";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(cx - 460, 665);
-  ctx.lineTo(cx + 460, 665);
+  ctx.moveTo(cx - 460, 612);
+  ctx.lineTo(cx + 460, 612);
   ctx.stroke();
 
-  // 9. Details & qualitative performance remark (no percentage)
+  // 10. Details & focused Grade badge (no percentage)
   ctx.fillStyle = "#1e3a8a";
-  ctx.font = '600 28px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 27px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.fillText(
     `Student ID: ${input.studentId}   •   ${input.courseName}`,
     cx,
-    728
+    670
   );
 
   ctx.fillStyle = "#334155";
-  ctx.font = '400 28px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.font = '400 26px "Inter", "Segoe UI", Arial, sans-serif';
   wrapCenteredText(
     ctx,
-    `has successfully appeared for and completed the official examination conducted by NIIT Examination & Assessment Center, with overall performance rated as "${input.gradeLabel.toUpperCase()}".`,
+    "has successfully appeared for and completed the official examination conducted by NIIT Foundation, with overall performance rated as",
     cx,
-    792,
-    1180,
-    44
+    724,
+    1140,
+    40
   );
+
+  // Focused Grade Pill
+  const gradeText = input.gradeLabel.toUpperCase();
+  ctx.font = 'bold 42px "Georgia", "Times New Roman", serif';
+  const badgeW = Math.max(380, ctx.measureText(gradeText).width + 120);
+  const badgeH = 82;
+  const badgeX = cx - badgeW / 2;
+  const badgeY = 810;
+
+  ctx.save();
+  ctx.fillStyle = "#072156";
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 5;
+  ctx.shadowColor = "rgba(7, 33, 86, 0.22)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 5;
+  ctx.beginPath();
+  ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 16);
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.stroke();
+
+  ctx.fillStyle = "#fef08a";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(gradeText, cx, badgeY + badgeH / 2 + 2);
+  ctx.restore();
 
   // 10. Footer Signature Lines (Left: Date, Right: Tarun Sharma script signature)
   const dateText = new Date(input.submittedAt || Date.now()).toLocaleDateString(
