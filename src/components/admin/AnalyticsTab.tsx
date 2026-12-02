@@ -170,14 +170,21 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
       return groupDiff !== 0 ? groupDiff : a.name.localeCompare(b.name);
     });
     const rows: Array<Array<string | number>> = [
-      ["S.No", "Name", "Examiner ID", "Password", "Examiner Signature"],
-      ...sorted.map((s, idx) => [idx + 1, s.name, s.studentId, "exam@123", ""]),
+      [
+        "S.No",
+        "Name",
+        "Examinee ID",
+        "Password",
+        "Examinee Signature",
+        "Invigilator Signature",
+      ],
+      ...sorted.map((s, idx) => [idx + 1, s.name, s.studentId, "exam@123", "", ""]),
     ];
     downloadXlsx(
       "NIIT_Students_Sheet.xlsx",
       "Students",
       rows,
-      [8, 26, 18, 14, 28]
+      [8, 26, 18, 14, 24, 24]
     );
   };
 
