@@ -1,5 +1,4 @@
 import * as React from "react";
-import { jsPDF } from "jspdf";
 import {
   Award,
   BookOpen,
@@ -13,6 +12,7 @@ import {
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { downloadXlsx } from "@/lib/excelExport";
 import type { AdminOverview, AdminResultRecord, CategoryId } from "@/types/exam";
 import { cn } from "@/lib/utils";
 
@@ -162,119 +162,44 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
 
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
-  const handleExportStudentsPdf = () => {
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
-    const margin = 12;
+  const handleExportStudentsExcel = () => {
     const sorted = [...students].sort((a, b) => a.name.localeCompare(b.name));
-
-    const colWidths = [56, 42, 34, pageW - margin * 2 - 56 - 42 - 34]; // Name, Examiner ID, Password, Examiner Signature
-    const headers = ["Name", "Examiner ID", "Password", "Examiner Signature"];
-    const rowH = 10;
-
-    const drawHeader = (startY: number) => {
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.setTextColor(15, 23, 42);
-      doc.text("NIIT Exam Portal — Student Credentials Sheet", margin, startY);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        `Total Students: ${sorted.length}   |   Generated: ${new Date().toLocaleDateString("en-IN")}`,
-        margin,
-        startY + 5.5
-      );
-
-      const tableTop = startY + 10;
-      doc.setFillColor(30, 58, 138);
-      doc.rect(margin, tableTop, pageW - margin * 2, rowH, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9.5);
-      doc.setTextColor(255, 255, 255);
-
-      let x = margin;
-      headers.forEach((h, i) => {
-        doc.text(h, x + 3, tableTop + 6.5);
-        x += colWidths[i];
-      });
-      return tableTop + rowH;
-    };
-
-    let y = drawHeader(14);
-
-    sorted.forEach((s, idx) => {
-      if (y + rowH > pageH - 12) {
-        doc.addPage();
-        y = drawHeader(14);
-      }
-      if (idx % 2 === 1) {
-        doc.setFillColor(248, 250, 252);
-        doc.rect(margin, y, pageW - margin * 2, rowH, "F");
-      }
-      doc.setDrawColor(203, 213, 225);
-      doc.setLineWidth(0.25);
-
-      let x = margin;
-      colWidths.forEach((w) => {
-        doc.rect(x, y, w, rowH, "S");
-        x += w;
-      });
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(15, 23, 42);
-      doc.text(s.name.slice(0, 28), margin + 3, y + 6.5);
-
-      doc.setFont("courier", "bold");
-      doc.text(s.studentId, margin + colWidths[0] + 3, y + 6.5);
-
-      doc.setFont("courier", "normal");
-      doc.text("exam@123", margin + colWidths[0] + colWidths[1] + 3, y + 6.5);
-
-      y += rowH;
-    });
-
-    doc.save("NIIT_Students_Sheet.pdf");
+    const rows: Array<Array<string | number>> = [
+      ["Name", "Examiner ID", "Password", "Examiner Signature"],
+      ...sorted.map((s) => [s.name, s.studentId, "exam@123", ""]),
+    ];
+    downloadXlsx("NIIT_Students_Sheet.xlsx", "Students", rows, [26, 18, 14, 28]);
   };
 
-  const handleExportResultsCsv = () => {
-    const csvEscape = (v: unknown) => {
-      const s = String(v ?? "");
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const header = [
-      "Student ID",
-      "Name",
-      "Course",
-      "Correct",
-      "Total Questions",
-      "Score (%)",
-      "Grade",
-      "Submitted At",
+  const handleExportResultsExcel = () => {
+    const rows: Array<Array<string | number>> = [
+      [
+        "Student ID",
+        "Name",
+        "Course",
+        "Correct",
+        "Total Questions",
+        "Score (%)",
+        "Grade",
+        "Submitted At",
+      ],
+      ...results.map((r) => [
+        r.studentId,
+        r.studentName,
+        categoryMap.get(r.categoryId as CategoryId)?.shortName || r.categoryId,
+        r.correctCount,
+        r.totalQuestions,
+        r.percentage,
+        r.gradeLabel,
+        r.submittedAt ? new Date(r.submittedAt).toLocaleString("en-IN") : "",
+      ]),
     ];
-    const rows = results.map((r) => [
-      r.studentId,
-      r.studentName,
-      categoryMap.get(r.categoryId as CategoryId)?.shortName || r.categoryId,
-      r.correctCount,
-      r.totalQuestions,
-      r.percentage,
-      r.gradeLabel,
-      r.submittedAt ? new Date(r.submittedAt).toLocaleString("en-IN") : "",
-    ]);
-    const csv =
-      "\uFEFF" +
-      [header, ...rows].map((row) => row.map(csvEscape).join(",")).join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "NIIT_Exam_Results.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadXlsx(
+      "NIIT_Exam_Results.xlsx",
+      "Results",
+      rows,
+      [16, 24, 22, 10, 16, 12, 14, 24]
+    );
   };
 
   const courseStats = categories.map((cat) => {
@@ -310,20 +235,20 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={handleExportStudentsPdf}
+            onClick={handleExportStudentsExcel}
             disabled={students.length === 0}
           >
             <Download className="h-4 w-4" />
-            Export Students
+            Export Students (.xlsx)
           </Button>
           <Button
             type="button"
-            onClick={handleExportResultsCsv}
+            onClick={handleExportResultsExcel}
             disabled={results.length === 0}
             className="bg-blue-600 text-white hover:bg-blue-500"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            Export Results
+            Export Results (.xlsx)
           </Button>
         </div>
       </div>
