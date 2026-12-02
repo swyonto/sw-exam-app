@@ -909,11 +909,15 @@ function createMemoryStore({ adminId, adminPassword }) {
     },
 
     async deleteStudent(id) {
+      const numId = Number(id);
       const idx = users.findIndex(
-        (u) => u.id === Number(id) && u.role === "student"
+        (u) => u.id === numId && u.role === "student"
       );
       if (idx === -1) return false;
       users.splice(idx, 1);
+      for (let i = results.length - 1; i >= 0; i--) {
+        if (results[i].userId === numId) results.splice(i, 1);
+      }
       return true;
     },
 
@@ -960,7 +964,12 @@ function createMemoryStore({ adminId, adminPassword }) {
 
     async listResults() {
       return results
-        .filter((r) => r.status === "submitted" && !r.isTrial)
+        .filter(
+          (r) =>
+            r.status === "submitted" &&
+            !r.isTrial &&
+            users.some((x) => x.id === r.userId)
+        )
         .map((r) => {
           const u = users.find((x) => x.id === r.userId);
           return {

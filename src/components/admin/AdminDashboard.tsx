@@ -84,7 +84,10 @@ export function AdminDashboard({
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setSection(id)}
+                    onClick={() => {
+                      setSection(id);
+                      if (id === "analytics") void loadOverview();
+                    }}
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all cursor-pointer",
                       active

@@ -253,6 +253,50 @@ try {
   );
   assert.equal(deletedStudent.status, 200);
 
+  // 13b. Deleting a student with a submitted result must also remove their result from analytics
+  const dummyStudent = await apiReq("/api/admin/students", {
+    method: "POST",
+    cookie: adminCookie,
+    body: {
+      studentId: "2026129998",
+      password: "exam@123",
+      name: "Dummy Submitted",
+      categoryId: "graphic",
+    },
+  });
+  assert.equal(dummyStudent.status, 201);
+  const dummyLogin = await apiReq("/api/auth/login", {
+    method: "POST",
+    body: { studentId: "2026129998", password: "exam@123" },
+  });
+  const dummyCookie = dummyLogin.setCookie.split(";")[0];
+  const dummyStart = await apiReq("/api/exam/start", {
+    method: "POST",
+    cookie: dummyCookie,
+  });
+  const dummyAnswers = {};
+  for (const q of dummyStart.json.questions) dummyAnswers[q.id] = "A";
+  const dummySubmit = await apiReq("/api/exam/submit", {
+    method: "POST",
+    cookie: dummyCookie,
+    body: { answers: dummyAnswers },
+  });
+  assert.equal(dummySubmit.status, 200);
+
+  const delDummy = await apiReq(
+    `/api/admin/students/${dummyStudent.json.student.id}`,
+    { method: "DELETE", cookie: adminCookie }
+  );
+  assert.equal(delDummy.status, 200);
+  const afterDelOverview = await apiReq("/api/admin/overview", {
+    cookie: adminCookie,
+  });
+  assert.equal(
+    afterDelOverview.json.results.some((r) => r.studentId === "2026129998"),
+    false,
+    "Deleted student's result must not remain in analytics"
+  );
+
   const createdQ = await apiReq("/api/admin/questions", {
     method: "POST",
     cookie: adminCookie,
