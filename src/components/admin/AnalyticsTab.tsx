@@ -163,12 +163,22 @@ export function AnalyticsTab({ overview }: AnalyticsTabProps) {
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   const handleExportStudentsExcel = () => {
-    const sorted = [...students].sort((a, b) => a.name.localeCompare(b.name));
+    const sorted = [...students].sort((a, b) => {
+      const groupDiff =
+        (a.categoryId === "coding" ? 0 : 1) -
+        (b.categoryId === "coding" ? 0 : 1);
+      return groupDiff !== 0 ? groupDiff : a.name.localeCompare(b.name);
+    });
     const rows: Array<Array<string | number>> = [
-      ["Name", "Examiner ID", "Password", "Examiner Signature"],
-      ...sorted.map((s) => [s.name, s.studentId, "exam@123", ""]),
+      ["S.No", "Name", "Examiner ID", "Password", "Examiner Signature"],
+      ...sorted.map((s, idx) => [idx + 1, s.name, s.studentId, "exam@123", ""]),
     ];
-    downloadXlsx("NIIT_Students_Sheet.xlsx", "Students", rows, [26, 18, 14, 28]);
+    downloadXlsx(
+      "NIIT_Students_Sheet.xlsx",
+      "Students",
+      rows,
+      [8, 26, 18, 14, 28]
+    );
   };
 
   const handleExportResultsExcel = () => {
