@@ -84,3 +84,4 @@ for (const s of seed.students) {
 
 console.log(`\nDone. Inserted: ${inserted}, Skipped: ${skipped}, Deleted: ${deleted}`);
 await pool.end();
+
