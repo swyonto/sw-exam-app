@@ -2,7 +2,8 @@ import { jsPDF } from "jspdf";
 import type { ExamResult } from "@/types/exam";
 
 /**
- * Generates and downloads a formal landscape PDF certificate without printing the percentage.
+ * Generates and downloads a dark glassmorphic landscape A4 PDF certificate
+ * matching the Exam Portal design (qualitative grade only, no percentage).
  */
 export function downloadCertificatePdf(result: ExamResult): void {
   const doc = new jsPDF({
@@ -11,114 +12,161 @@ export function downloadCertificatePdf(result: ExamResult): void {
     format: "a4",
   });
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const centerX = pageWidth / 2;
+  const W = doc.internal.pageSize.getWidth(); // 297mm
+  const H = doc.internal.pageSize.getHeight(); // 210mm
+  const cx = W / 2;
 
-  // Background tint
-  doc.setFillColor(248, 250, 252);
-  doc.rect(0, 0, pageWidth, pageHeight, "F");
+  // 1. Deep dark canvas background
+  doc.setFillColor(10, 12, 18);
+  doc.rect(0, 0, W, H, "F");
 
-  // Outer & inner decorative borders
+  // 2. Subtle dot-matrix background grid
+  doc.setFillColor(28, 34, 48);
+  for (let x = 14; x <= W - 14; x += 8) {
+    for (let y = 14; y <= H - 14; y += 8) {
+      doc.circle(x, y, 0.38, "F");
+    }
+  }
+
+  // 3. Outer card border & subtle inner frame
+  doc.setDrawColor(45, 62, 95);
+  doc.setLineWidth(0.7);
+  doc.roundedRect(8, 8, W - 16, H - 16, 6, 6, "S");
+
   doc.setDrawColor(30, 58, 138);
-  doc.setLineWidth(1.6);
-  doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(11.5, 11.5, W - 23, H - 23, 4.5, 4.5, "S");
 
-  doc.setDrawColor(59, 130, 246);
-  doc.setLineWidth(0.5);
-  doc.rect(14, 14, pageWidth - 28, pageHeight - 28);
+  // 4. Top header: geometric blue mark + divider + center title
+  const headerY = 25;
+  const markX = cx - 64;
+  // Geometric 3-square brand mark
+  doc.setFillColor(59, 130, 246);
+  doc.roundedRect(markX, headerY - 5.5, 4.5, 4.5, 0.8, 0.8, "F");
+  doc.setFillColor(37, 99, 235);
+  doc.roundedRect(markX + 5.5, headerY - 5.5, 4.5, 4.5, 0.8, 0.8, "F");
+  doc.setFillColor(29, 78, 216);
+  doc.roundedRect(markX, headerY, 4.5, 4.5, 0.8, 0.8, "F");
+  doc.setFillColor(96, 165, 250);
+  doc.roundedRect(markX + 5.5, headerY, 4.5, 4.5, 0.8, 0.8, "F");
 
-  // Header badge
+  // Vertical divider
+  doc.setDrawColor(71, 85, 105);
+  doc.setLineWidth(0.4);
+  doc.line(markX + 14.5, headerY - 6, markX + 14.5, headerY + 5);
+
   doc.setFont("helvetica", "bold");
+  doc.setFontSize(11.5);
+  doc.setTextColor(241, 245, 249);
+  doc.text("NIIT EXAMINATION & ASSESSMENT CENTER", markX + 19, headerY + 1);
+
+  // 5. Blue banner pill: CERTIFICATE OF ACHIEVEMENT
+  const bannerW = 196;
+  const bannerH = 15;
+  doc.setFillColor(20, 82, 232);
+  doc.roundedRect(cx - bannerW / 2, 39, bannerW, bannerH, 3.5, 3.5, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(19.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text("CERTIFICATE OF ACHIEVEMENT", cx, 49, { align: "center" });
+
+  // 6. "This is to certify that"
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
-  doc.setTextColor(37, 99, 235);
-  doc.text("NIIT EXAMINATION & ASSESSMENT CENTER", centerX, 34, {
-    align: "center",
-  });
+  doc.setTextColor(186, 198, 216);
+  doc.text("This is to certify that", cx, 67, { align: "center" });
 
-  // Main Title
-  doc.setFont("times", "bold");
-  doc.setFontSize(32);
-  doc.setTextColor(15, 23, 42);
-  doc.text("CERTIFICATE OF ACHIEVEMENT", centerX, 54, { align: "center" });
+  // 7. Student Name (auto-fit font size for long names)
+  const studentName = result.student.name || "Student";
+  const nameFontSize =
+    studentName.length > 26 ? 21 : studentName.length > 20 ? 24 : 28;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(nameFontSize);
+  doc.setTextColor(255, 255, 255);
+  doc.text(studentName, cx, 81, { align: "center" });
 
-  doc.setDrawColor(59, 130, 246);
-  doc.setLineWidth(0.8);
-  doc.line(centerX - 55, 60, centerX + 55, 60);
-
-  // Body text
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
-  doc.setTextColor(71, 85, 105);
-  doc.text("This is to certify that", centerX, 76, { align: "center" });
-
-  // Student Name
-  doc.setFont("times", "bold");
-  doc.setFontSize(28);
-  doc.setTextColor(15, 23, 42);
-  doc.text(result.student.name, centerX, 92, { align: "center" });
-
-  // Student ID
+  // 8. Student ID pill
+  const idText = `Student ID: ${result.student.studentId}`;
   doc.setFont("courier", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(59, 130, 246);
-  doc.text(`Student ID: ${result.student.studentId}`, centerX, 102, {
-    align: "center",
-  });
+  doc.setFontSize(10.5);
+  const idPillW = Math.max(54, doc.getTextWidth(idText) + 14);
+  doc.setFillColor(17, 24, 39);
+  doc.setDrawColor(59, 130, 246);
+  doc.setLineWidth(0.45);
+  doc.roundedRect(cx - idPillW / 2, 87, idPillW, 8.5, 4.25, 4.25, "FD");
+  doc.setTextColor(226, 232, 240);
+  doc.text(idText, cx, 92.6, { align: "center" });
 
-  // Course & Assessment description
+  // 9. Completion line
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(11.5);
+  doc.setTextColor(186, 198, 216);
   doc.text(
     "has successfully appeared for and completed the official examination for",
-    centerX,
-    116,
+    cx,
+    108,
     { align: "center" }
   );
 
+  // 10. Course pill
+  const courseText = result.student.courseName;
+  const courseFontSize = courseText.length > 44 ? 13 : 15;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(17);
-  doc.setTextColor(30, 58, 138);
-  doc.text(result.student.courseName, centerX, 128, { align: "center" });
+  doc.setFontSize(courseFontSize);
+  const coursePillW = Math.min(W - 44, Math.max(150, doc.getTextWidth(courseText) + 26));
+  doc.setFillColor(13, 18, 30);
+  doc.setDrawColor(37, 99, 235);
+  doc.setLineWidth(0.55);
+  doc.roundedRect(cx - coursePillW / 2, 114, coursePillW, 13.5, 4, 4, "FD");
+  doc.setTextColor(248, 250, 252);
+  doc.text(courseText, cx, 122.7, { align: "center" });
 
-  // Qualitative Performance Remark (no percentage printed)
+  // 11. Performance rating line + grade pill (no percentage)
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
-  doc.setTextColor(71, 85, 105);
-  doc.text("with overall performance rated as", centerX, 142, {
-    align: "center",
-  });
+  doc.setFontSize(11.5);
+  doc.setTextColor(186, 198, 216);
+  doc.text("with overall performance rated as", cx, 139, { align: "center" });
 
-  doc.setFillColor(224, 242, 254);
+  const gradeText = result.gradeLabel.toUpperCase();
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  const gradePillW = Math.max(58, doc.getTextWidth(gradeText) + 24);
+  doc.setFillColor(15, 23, 42);
   doc.setDrawColor(59, 130, 246);
-  doc.roundedRect(centerX - 38, 147, 76, 14, 3, 3, "FD");
+  doc.setLineWidth(0.6);
+  doc.roundedRect(cx - gradePillW / 2, 144.5, gradePillW, 13, 3.5, 3.5, "FD");
+  doc.setTextColor(255, 255, 255);
+  doc.text(gradeText, cx, 153, { align: "center" });
 
-  doc.setFont("times", "bold");
-  doc.setFontSize(18);
-  doc.setTextColor(30, 58, 138);
-  doc.text(result.gradeLabel.toUpperCase(), centerX, 156.5, {
-    align: "center",
-  });
+  // 12. Footer metadata
+  const dateText = new Date(result.submittedAt || Date.now()).toLocaleDateString(
+    "en-IN",
+    {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }
+  );
 
-  // Footer metadata
-  const dateText = new Date(result.submittedAt).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  doc.setDrawColor(51, 65, 85);
+  doc.setLineWidth(0.4);
+  doc.line(24, 178, 82, 178);
+  doc.line(W - 82, 178, W - 24, 178);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.setTextColor(51, 65, 85);
+  doc.setFontSize(10.5);
+  doc.setTextColor(226, 232, 240);
+  doc.text(`Date: ${dateText}`, 53, 185, { align: "center" });
+  doc.text("Authorized Signatory", W - 53, 185, { align: "center" });
 
-  doc.line(32, 180, 92, 180);
-  doc.text(`Date: ${dateText}`, 62, 187, { align: "center" });
-
-  doc.line(pageWidth - 92, 180, pageWidth - 32, 180);
-  doc.text("Authorized Signatory", pageWidth - 62, 187, { align: "center" });
+  doc.setFont("courier", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text("VERIFIED DIGITAL CERTIFICATE · NIIT EXAM PORTAL", cx, 185, {
+    align: "center",
+  });
 
   const safeId = result.student.studentId.replace(/[^a-zA-Z0-9_-]/g, "_");
   doc.save(`Certificate_${safeId}.pdf`);
 }
-
