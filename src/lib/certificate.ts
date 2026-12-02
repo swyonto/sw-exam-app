@@ -1,28 +1,6 @@
 import { jsPDF } from "jspdf";
 import type { ExamResult } from "@/types/exam";
 
-function renderScriptSignature(text: string): string | null {
-  if (typeof document === "undefined") return null;
-  const canvas = document.createElement("canvas");
-  canvas.width = 480;
-  canvas.height = 140;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.translate(canvas.width / 2, canvas.height / 2 + 6);
-  ctx.rotate(-0.045);
-  ctx.font =
-    'italic 66px "Brush Script MT", "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive';
-  ctx.fillStyle = "#e2e8f0";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 0, 0);
-  ctx.restore();
-  return canvas.toDataURL("image/png");
-}
-
 export interface CertificateInput {
   studentName: string;
   studentId: string;
@@ -31,9 +9,373 @@ export interface CertificateInput {
   submittedAt?: string | null;
 }
 
+const SCRIPT_FONT =
+  '"Brush Script MT", "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive';
+
+function drawGoldRibbonBanner(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  y: number,
+  w: number,
+  h: number,
+  text: string
+) {
+  const half = w / 2;
+  const notch = 16;
+  const grad = ctx.createLinearGradient(cx - half, y, cx + half, y);
+  grad.addColorStop(0, "#d4932a");
+  grad.addColorStop(0.5, "#f3ba4c");
+  grad.addColorStop(1, "#d4932a");
+
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx - half, y);
+  ctx.lineTo(cx + half, y);
+  ctx.lineTo(cx + half - notch, y + h / 2);
+  ctx.lineTo(cx + half, y + h);
+  ctx.lineTo(cx - half, y + h);
+  ctx.lineTo(cx - half + notch, y + h / 2);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = 'bold 21px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, y + h / 2 + 1);
+  ctx.restore();
+}
+
+function drawAwardSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  ctx.save();
+
+  // Hanging ribbons
+  const drawRibbon = (angle: number) => {
+    ctx.save();
+    ctx.translate(cx, cy + 36);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#08286b";
+    ctx.strokeStyle = "#eab308";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-24, 0);
+    ctx.lineTo(24, 0);
+    ctx.lineTo(24, 128);
+    ctx.lineTo(0, 102);
+    ctx.lineTo(-24, 128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawRibbon(0.32);
+  drawRibbon(-0.32);
+
+  // Scalloped gold medal
+  const teeth = 18;
+  const outerR = 76;
+  const innerR = 66;
+  const goldGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+  goldGrad.addColorStop(0, "#facc15");
+  goldGrad.addColorStop(0.45, "#fef08a");
+  goldGrad.addColorStop(0.75, "#d97706");
+  goldGrad.addColorStop(1, "#b45309");
+
+  ctx.fillStyle = goldGrad;
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  ctx.beginPath();
+  for (let i = 0; i < teeth * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (i * Math.PI) / teeth;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+
+  // Inner navy disc + gold ring
+  ctx.fillStyle = "#072156";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 50, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = "#fef08a";
+  ctx.font = 'bold 20px "Inter", Arial, sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("BEST", cx, cy - 13);
+  ctx.fillText("AWARD", cx, cy + 9);
+
+  ctx.font = '12px Arial, sans-serif';
+  ctx.fillText("★ ★ ★ ★ ★", cx, cy + 28);
+
+  ctx.restore();
+}
+
+function wrapCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  startY: number,
+  maxWidth: number,
+  lineHeight: number
+) {
+  const words = text.split(" ");
+  let line = "";
+  let y = startY;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, cx, y);
+      line = word;
+      y += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, cx, y);
+}
+
+function renderCertificateCanvas(input: CertificateInput): string | null {
+  if (typeof document === "undefined") return null;
+
+  const W = 1984;
+  const H = 1403;
+  const cx = W / 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // 1. Soft pearl-white background + subtle diagonal lines
+  ctx.fillStyle = "#f4f5f7";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+  ctx.lineWidth = 2;
+  for (let i = -H; i < W + H; i += 68) {
+    ctx.beginPath();
+    ctx.moveTo(i, H);
+    ctx.lineTo(i + H * 0.72, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 2. Gold gradient rectangular frame
+  const fx = 128;
+  const fy = 126;
+  const fw = W - fx * 2;
+  const fh = H - fy * 2;
+  const frameGrad = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
+  frameGrad.addColorStop(0, "#ca8a04");
+  frameGrad.addColorStop(0.25, "#fde047");
+  frameGrad.addColorStop(0.5, "#d97706");
+  frameGrad.addColorStop(0.75, "#fef08a");
+  frameGrad.addColorStop(1, "#b45309");
+
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+  ctx.shadowBlur = 24;
+  ctx.strokeStyle = frameGrad;
+  ctx.lineWidth = 24;
+  ctx.strokeRect(fx, fy, fw, fh);
+  ctx.restore();
+
+  // 3. Top-left sweeping royal blue & gold waves
+  ctx.save();
+  const blueTop = ctx.createLinearGradient(0, 0, 760, 760);
+  blueTop.addColorStop(0, "#021849");
+  blueTop.addColorStop(0.6, "#062f7a");
+  blueTop.addColorStop(1, "#0b46a8");
+
+  ctx.fillStyle = blueTop;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(860, 0);
+  ctx.bezierCurveTo(500, 120, 180, 420, 0, 860);
+  ctx.closePath();
+  ctx.fill();
+
+  // Gold ribbon wave (top-left)
+  const goldRibbon1 = ctx.createLinearGradient(0, 620, 620, 0);
+  goldRibbon1.addColorStop(0, "#b45309");
+  goldRibbon1.addColorStop(0.5, "#fde047");
+  goldRibbon1.addColorStop(1, "#ca8a04");
+
+  ctx.fillStyle = goldRibbon1;
+  ctx.beginPath();
+  ctx.moveTo(0, 740);
+  ctx.bezierCurveTo(140, 390, 390, 140, 700, 0);
+  ctx.lineTo(645, 0);
+  ctx.bezierCurveTo(350, 140, 120, 370, 0, 685);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#041f5e";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(540, 0);
+  ctx.bezierCurveTo(310, 125, 130, 305, 0, 560);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 4. Bottom-right sweeping royal blue & gold waves
+  ctx.save();
+  const blueBot = ctx.createLinearGradient(W - 760, H - 760, W, H);
+  blueBot.addColorStop(0, "#0b46a8");
+  blueBot.addColorStop(0.5, "#062f7a");
+  blueBot.addColorStop(1, "#021849");
+
+  ctx.fillStyle = blueBot;
+  ctx.beginPath();
+  ctx.moveTo(W, H);
+  ctx.lineTo(W - 860, H);
+  ctx.bezierCurveTo(W - 500, H - 120, W - 180, H - 420, W, H - 860);
+  ctx.closePath();
+  ctx.fill();
+
+  const goldRibbon2 = ctx.createLinearGradient(W - 620, H, W, H - 620);
+  goldRibbon2.addColorStop(0, "#b45309");
+  goldRibbon2.addColorStop(0.5, "#fde047");
+  goldRibbon2.addColorStop(1, "#ca8a04");
+
+  ctx.fillStyle = goldRibbon2;
+  ctx.beginPath();
+  ctx.moveTo(W, H - 740);
+  ctx.bezierCurveTo(W - 140, H - 390, W - 390, H - 140, W - 700, H);
+  ctx.lineTo(W - 645, H);
+  ctx.bezierCurveTo(W - 350, H - 140, W - 120, H - 370, W, H - 685);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#041f5e";
+  ctx.beginPath();
+  ctx.moveTo(W, H);
+  ctx.lineTo(W - 540, H);
+  ctx.bezierCurveTo(W - 310, H - 125, W - 130, H - 305, W, H - 560);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 5. Top-right Gold Award Seal
+  drawAwardSeal(ctx, W - 340, 325);
+
+  // 6. Header: CERTIFICATE OF ACHIEVEMENT
+  ctx.fillStyle = "#0b2256";
+  ctx.font = 'bold 92px "Georgia", "Times New Roman", serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("CERTIFICATE", cx, 320);
+
+  ctx.font = '600 36px "Georgia", "Times New Roman", serif';
+  ctx.fillText("O F   A C H I E V E M E N T", cx, 380);
+
+  // 7. Gold ribbon banner
+  drawGoldRibbonBanner(
+    ctx,
+    cx,
+    438,
+    780,
+    48,
+    "THIS CERTIFICATE IS PROUDLY PRESENTED TO"
+  );
+
+  // 8. Student Name in script font
+  const name = input.studentName || "Student";
+  const nameSize = name.length > 26 ? 78 : name.length > 18 ? 94 : 112;
+  ctx.fillStyle = "#0b3b8c";
+  ctx.font = `italic ${nameSize}px ${SCRIPT_FONT}`;
+  ctx.textAlign = "center";
+  ctx.fillText(name, cx, 632);
+
+  // Underline below name
+  ctx.strokeStyle = "#1e3a8a";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - 460, 665);
+  ctx.lineTo(cx + 460, 665);
+  ctx.stroke();
+
+  // 9. Details & qualitative performance remark (no percentage)
+  ctx.fillStyle = "#1e3a8a";
+  ctx.font = '600 28px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.fillText(
+    `Student ID: ${input.studentId}   •   ${input.courseName}`,
+    cx,
+    728
+  );
+
+  ctx.fillStyle = "#334155";
+  ctx.font = '400 28px "Inter", "Segoe UI", Arial, sans-serif';
+  wrapCenteredText(
+    ctx,
+    `has successfully appeared for and completed the official examination conducted by NIIT Examination & Assessment Center, with overall performance rated as "${input.gradeLabel.toUpperCase()}".`,
+    cx,
+    792,
+    1180,
+    44
+  );
+
+  // 10. Footer Signature Lines (Left: Date, Right: Tarun Sharma script signature)
+  const dateText = new Date(input.submittedAt || Date.now()).toLocaleDateString(
+    "en-IN",
+    { day: "2-digit", month: "short", year: "numeric" }
+  );
+
+  const leftSigX = cx - 320;
+  const rightSigX = cx + 320;
+  const lineY = 1095;
+
+  // Date value above left line
+  ctx.fillStyle = "#0f172a";
+  ctx.font = '600 28px "Inter", Arial, sans-serif';
+  ctx.fillText(dateText, leftSigX, lineY - 22);
+
+  // Tarun Sharma script signature above right line
+  ctx.save();
+  ctx.translate(rightSigX, lineY - 36);
+  ctx.rotate(-0.04);
+  ctx.fillStyle = "#0b3b8c";
+  ctx.font = `italic 64px ${SCRIPT_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Tarun Sharma", 0, 0);
+  ctx.restore();
+
+  // Signature lines
+  ctx.strokeStyle = "#1e3a8a";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(leftSigX - 130, lineY);
+  ctx.lineTo(leftSigX + 130, lineY);
+  ctx.moveTo(rightSigX - 150, lineY);
+  ctx.lineTo(rightSigX + 150, lineY);
+  ctx.stroke();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.font = '600 22px "Inter", Arial, sans-serif';
+  ctx.fillText("DATE", leftSigX, lineY + 38);
+  ctx.fillText("TARUN SHARMA · SIGNATURE", rightSigX, lineY + 38);
+
+  return canvas.toDataURL("image/png");
+}
+
 /**
- * Generates and downloads a dark glassmorphic landscape A4 PDF certificate
- * matching the Exam Portal design (qualitative grade only, no percentage).
+ * Generates and downloads a formal royal-blue & gold landscape A4 PDF certificate
+ * (qualitative grade only, no percentage).
  */
 export function downloadCertificatePdf(result: ExamResult): void {
   downloadStudentCertificate({
@@ -52,170 +394,22 @@ export function downloadStudentCertificate(input: CertificateInput): void {
     format: "a4",
   });
 
-  const W = doc.internal.pageSize.getWidth(); // 297mm
-  const H = doc.internal.pageSize.getHeight(); // 210mm
-  const cx = W / 2;
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const img = renderCertificateCanvas(input);
 
-  // 1. Deep dark canvas background
-  doc.setFillColor(10, 12, 18);
-  doc.rect(0, 0, W, H, "F");
-
-  // 2. Subtle dot-matrix background grid
-  doc.setFillColor(28, 34, 48);
-  for (let x = 14; x <= W - 14; x += 8) {
-    for (let y = 14; y <= H - 14; y += 8) {
-      doc.circle(x, y, 0.38, "F");
-    }
-  }
-
-  // 3. Outer card border & subtle inner frame
-  doc.setDrawColor(45, 62, 95);
-  doc.setLineWidth(0.7);
-  doc.roundedRect(8, 8, W - 16, H - 16, 6, 6, "S");
-
-  doc.setDrawColor(30, 58, 138);
-  doc.setLineWidth(0.35);
-  doc.roundedRect(11.5, 11.5, W - 23, H - 23, 4.5, 4.5, "S");
-
-  // 4. Top header: geometric blue mark + divider + center title
-  const headerY = 25;
-  const markX = cx - 64;
-  // Geometric 3-square brand mark
-  doc.setFillColor(59, 130, 246);
-  doc.roundedRect(markX, headerY - 5.5, 4.5, 4.5, 0.8, 0.8, "F");
-  doc.setFillColor(37, 99, 235);
-  doc.roundedRect(markX + 5.5, headerY - 5.5, 4.5, 4.5, 0.8, 0.8, "F");
-  doc.setFillColor(29, 78, 216);
-  doc.roundedRect(markX, headerY, 4.5, 4.5, 0.8, 0.8, "F");
-  doc.setFillColor(96, 165, 250);
-  doc.roundedRect(markX + 5.5, headerY, 4.5, 4.5, 0.8, 0.8, "F");
-
-  // Vertical divider
-  doc.setDrawColor(71, 85, 105);
-  doc.setLineWidth(0.4);
-  doc.line(markX + 14.5, headerY - 6, markX + 14.5, headerY + 5);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11.5);
-  doc.setTextColor(241, 245, 249);
-  doc.text("NIIT EXAMINATION & ASSESSMENT CENTER", markX + 19, headerY + 1);
-
-  // 5. Blue banner pill: CERTIFICATE OF ACHIEVEMENT
-  const bannerW = 196;
-  const bannerH = 15;
-  doc.setFillColor(20, 82, 232);
-  doc.roundedRect(cx - bannerW / 2, 39, bannerW, bannerH, 3.5, 3.5, "F");
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(19.5);
-  doc.setTextColor(255, 255, 255);
-  doc.text("CERTIFICATE OF ACHIEVEMENT", cx, 49, { align: "center" });
-
-  // 6. "This is to certify that"
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
-  doc.setTextColor(186, 198, 216);
-  doc.text("This is to certify that", cx, 67, { align: "center" });
-
-  // 7. Student Name (auto-fit font size for long names)
-  const studentName = input.studentName || "Student";
-  const nameFontSize =
-    studentName.length > 26 ? 21 : studentName.length > 20 ? 24 : 28;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(nameFontSize);
-  doc.setTextColor(255, 255, 255);
-  doc.text(studentName, cx, 81, { align: "center" });
-
-  // 8. Student ID pill
-  const idText = `Student ID: ${input.studentId}`;
-  doc.setFont("courier", "bold");
-  doc.setFontSize(10.5);
-  const idPillW = Math.max(54, doc.getTextWidth(idText) + 14);
-  doc.setFillColor(17, 24, 39);
-  doc.setDrawColor(59, 130, 246);
-  doc.setLineWidth(0.45);
-  doc.roundedRect(cx - idPillW / 2, 87, idPillW, 8.5, 4.25, 4.25, "FD");
-  doc.setTextColor(226, 232, 240);
-  doc.text(idText, cx, 92.6, { align: "center" });
-
-  // 9. Completion line
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11.5);
-  doc.setTextColor(186, 198, 216);
-  doc.text(
-    "has successfully appeared for and completed the official examination for",
-    cx,
-    108,
-    { align: "center" }
-  );
-
-  // 10. Course pill
-  const courseText = input.courseName;
-  const courseFontSize = courseText.length > 44 ? 13 : 15;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(courseFontSize);
-  const coursePillW = Math.min(W - 44, Math.max(150, doc.getTextWidth(courseText) + 26));
-  doc.setFillColor(13, 18, 30);
-  doc.setDrawColor(37, 99, 235);
-  doc.setLineWidth(0.55);
-  doc.roundedRect(cx - coursePillW / 2, 114, coursePillW, 13.5, 4, 4, "FD");
-  doc.setTextColor(248, 250, 252);
-  doc.text(courseText, cx, 122.7, { align: "center" });
-
-  // 11. Performance rating line + grade pill (no percentage)
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11.5);
-  doc.setTextColor(186, 198, 216);
-  doc.text("with overall performance rated as", cx, 139, { align: "center" });
-
-  const gradeText = input.gradeLabel.toUpperCase();
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  const gradePillW = Math.max(58, doc.getTextWidth(gradeText) + 24);
-  doc.setFillColor(15, 23, 42);
-  doc.setDrawColor(59, 130, 246);
-  doc.setLineWidth(0.6);
-  doc.roundedRect(cx - gradePillW / 2, 144.5, gradePillW, 13, 3.5, 3.5, "FD");
-  doc.setTextColor(255, 255, 255);
-  doc.text(gradeText, cx, 153, { align: "center" });
-
-  // 12. Footer metadata
-  const dateText = new Date(input.submittedAt || Date.now()).toLocaleDateString(
-    "en-IN",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }
-  );
-
-  const sigPng = renderScriptSignature("Tarun Sharma");
-  if (sigPng) {
-    doc.addImage(sigPng, "PNG", W - 78, 162, 50, 14.5);
+  if (img) {
+    doc.addImage(img, "PNG", 0, 0, W, H);
   } else {
-    doc.setFont("times", "bolditalic");
-    doc.setFontSize(15);
-    doc.setTextColor(226, 232, 240);
-    doc.text("Tarun Sharma", W - 53, 174, { align: "center" });
+    doc.setFont("times", "bold");
+    doc.setFontSize(26);
+    doc.text("CERTIFICATE OF ACHIEVEMENT", W / 2, 50, { align: "center" });
+    doc.text(input.studentName, W / 2, 85, { align: "center" });
+    doc.setFontSize(16);
+    doc.text(`${input.courseName} — ${input.gradeLabel.toUpperCase()}`, W / 2, 110, {
+      align: "center",
+    });
   }
-
-  doc.setDrawColor(51, 65, 85);
-  doc.setLineWidth(0.4);
-  doc.line(24, 178, 82, 178);
-  doc.line(W - 82, 178, W - 24, 178);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  doc.setTextColor(226, 232, 240);
-  doc.text(`Date: ${dateText}`, 53, 185, { align: "center" });
-  doc.text("Authorized Signatory", W - 53, 185, { align: "center" });
-
-  doc.setFont("courier", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text("VERIFIED DIGITAL CERTIFICATE · NIIT EXAM PORTAL", cx, 185, {
-    align: "center",
-  });
 
   const safeId = input.studentId.replace(/[^a-zA-Z0-9_-]/g, "_");
   doc.save(`Certificate_${safeId}.pdf`);
